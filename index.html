@@ -710,8 +710,8 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
         <label for="bPhoto" class="b-photo-btn"><span id="bPhotoTxt">Add your photo</span><input id="bPhoto" type="file" accept="image/*" capture="user"></label>
       </div>
       <div class="b-fields">
-        <label for="bName">Full name<input id="bName" maxlength="40" autocomplete="name" placeholder="Your name" required></label>
-        <label for="bMsg">Message<input id="bMsg" maxlength="60" autocomplete="off" placeholder="Say hi to Kristian"></label>
+        <label for="bName">Full name<input id="bName" autocomplete="name" placeholder="Your name" required></label>
+        <label for="bMsg">Message<input id="bMsg" autocomplete="off" placeholder="Say hi to Kristian"></label>
       </div>
       <div class="b-score">Your best<b id="bScore">0</b></div>
       <button class="btn primary" type="submit" id="bSend">Sign the board</button>
@@ -1913,10 +1913,12 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     function clean(s) { var low = s.toLowerCase().replace(/[^a-z]/g, ''); return !BAD.some(function (w) { return low.indexOf(w) >= 0; }); }
     function bestScore() { var h = 0; try { h = +localStorage.getItem('kmg-zhi') || 0; } catch (e) {} return Math.max(h, hi || 0, Z.score || 0); }
     setInterval(function () { outS.textContent = String(bestScore()); }, 1000); outS.textContent = String(bestScore());
-    /* each visitor gets a random id kept in this browser, so signing again updates their own entry */
-    var me = null; try { me = localStorage.getItem('kds-board-id'); } catch (e) {}
-    if (!me) { me = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); try { localStorage.setItem('kds-board-id', me); } catch (e) {} }
-    var mine = null, newPhoto = null;
+    /* every signing makes a brand-new entry with its own random id; this browser remembers its entries to mark them "YOU" */
+    function newId() { return Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+    var myIds = []; try { myIds = JSON.parse(localStorage.getItem('kds-board-ids') || '[]'); } catch (e) {}
+    try { var old = localStorage.getItem('kds-board-id'); if (old && myIds.indexOf(old) < 0) myIds.push(old); } catch (e) {}
+    function saveIds() { try { localStorage.setItem('kds-board-ids', JSON.stringify(myIds.slice(-200))); } catch (e) {} }
+    var newPhoto = null;
     /* shrink a picked photo to a small 160px square JPEG, stored right in the entry */
     function squareJpeg(file) {
       return new Promise(function (ok, bad) {
@@ -1944,43 +1946,52 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       var av = document.createElement('span'); av.className = 'av';
       if (typeof d.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.photo)) av.style.backgroundImage = 'url("' + d.photo + '")';
       var who = document.createElement('span'); who.className = 'who';
-      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(d.name || 'Player').slice(0, 40);
-      var msg = document.createElement('span'); msg.className = 'msg'; msg.textContent = String(d.msg || '').slice(0, 60);
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(d.name || 'Player');
+      var msg = document.createElement('span'); msg.className = 'msg'; msg.textContent = String(d.msg || '');
       who.appendChild(nm); if (d.msg) who.appendChild(msg);
       var sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = String(Math.max(0, Math.floor(+d.score || 0))).padStart(5, '0');
       [rk, av, who, sc, document.createElement('span')].forEach(function (n) { li.appendChild(n); });
       return li;
     }
+    /* read every entry, a page at a time */
+    function fetchAll(token, acc) {
+      var url = BASE + '?pageSize=300' + (token ? '&pageToken=' + encodeURIComponent(token) : '') + (FB_KEY ? '&key=' + encodeURIComponent(FB_KEY) : '');
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+        acc = acc.concat(j.documents || []);
+        return j.nextPageToken && acc.length < 3000 ? fetchAll(j.nextPageToken, acc) : { documents: acc };
+      });
+    }
     function load() {
-      return fetch(BASE + '?pageSize=300' + (FB_KEY ? '&key=' + encodeURIComponent(FB_KEY) : '')).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      return fetchAll('', []).then(function (j) {
         var rows = (j.documents || []).map(function (doc) {
           var f = doc.fields || {}; return { id: doc.name.split('/').pop(), name: val(f, 'name'), msg: val(f, 'msg'), score: val(f, 'score'), photo: val(f, 'photo') };
         }).filter(function (d) { return d.name && clean(String(d.name)) && clean(String(d.msg || '')); });
         rows.sort(function (a, b) { return (+b.score || 0) - (+a.score || 0); });
         list.textContent = '';
         if (!rows.length) { var e = document.createElement('li'); e.className = 'board-empty'; e.textContent = 'No scores yet. Be the first to sign!'; list.appendChild(e); }
-        rows.slice(0, 15).forEach(function (d, i) { list.appendChild(row(d, d.id === me, i)); });
-        mine = rows.filter(function (d) { return d.id === me; })[0] || null;
-        if (mine) {
-          send.textContent = 'Update my entry';
-          if (!inN.value) inN.value = mine.name || ''; if (!inM.value) inM.value = mine.msg || '';
-          if (mine.photo && prev.hidden) { prev.src = mine.photo; prev.hidden = false; pTxt.textContent = 'Change photo'; }
-        }
+        rows.slice(0, 50).forEach(function (d, i) { list.appendChild(row(d, myIds.indexOf(d.id) >= 0, i)); });
       }).catch(function () { list.innerHTML = '<li class="board-empty">The high-score board is offline right now.</li>'; });
     }
     form.hidden = false;
     load(); setInterval(function () { if (!document.hidden) load(); }, 30000);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var name = inN.value.trim().replace(/\s+/g, ' ').slice(0, 40), msg = inM.value.trim().replace(/\s+/g, ' ').slice(0, 60);
+      var name = inN.value.trim().replace(/\s+/g, ' '), msg = inM.value.trim().replace(/\s+/g, ' ');
       if (!name) { note.textContent = 'Type your name first.'; return; }
       if (!clean(name) || !clean(msg)) { note.textContent = 'Keep it friendly! Try different words.'; return; }
+      if (name.length + msg.length > 400000) { note.textContent = 'That is too much text to save. Try a shorter message.'; return; }
       send.disabled = true; note.textContent = 'Saving...';
-      var photo = newPhoto || (mine && mine.photo) || '';
-      var fields = { name: { stringValue: name }, msg: { stringValue: msg }, score: { integerValue: String(Math.min(9999999, Math.max(bestScore(), (mine && +mine.score) || 0))) }, at: { timestampValue: new Date().toISOString() } };
+      var id = newId(), photo = newPhoto || '';
+      var fields = { name: { stringValue: name }, msg: { stringValue: msg }, score: { integerValue: String(Math.min(9999999, bestScore())) }, at: { timestampValue: new Date().toISOString() } };
       if (photo) fields.photo = { stringValue: photo };
-      fetch(BASE + '/' + me + (FB_KEY ? '?key=' + encodeURIComponent(FB_KEY) : ''), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); newPhoto = null; note.textContent = 'You’re on the board!'; unlock('Signed the high-score board'); beep([[784, .06], [988, .06], [1319, .12]]); return load(); })
+      fetch(BASE + '/' + id + (FB_KEY ? '?key=' + encodeURIComponent(FB_KEY) : ''), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
+        .then(function (r) {
+          if (!r.ok) throw new Error(r.status);
+          myIds.push(id); saveIds();
+          /* clear the form so the next entry starts fresh */
+          newPhoto = null; inM.value = ''; prev.hidden = true; prev.removeAttribute('src'); pTxt.textContent = 'Add your photo'; inP.value = '';
+          note.textContent = 'You’re on the board! Sign again any time to add another entry.'; unlock('Signed the high-score board'); beep([[784, .06], [988, .06], [1319, .12]]); return load();
+        })
         .catch(function () { note.textContent = 'Could not save. Try again in a minute.'; })
         .then(function () { send.disabled = false; });
     });
