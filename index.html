@@ -1,4 +1,7 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Kristian dos Santos</title>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+<title>Kristian dos Santos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Caveat:wght@700&family=Silkscreen:wght@400;700&family=Inter:wght@400;600;800&display=swap">
 <style>
@@ -52,6 +55,17 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hud .sc { color: var(--fg); }
 .hud .hint { color: var(--lime); margin-top: .2rem; animation: blink 1.1s steps(1) infinite; }
 
+/* aliens knocking the page's letters and buttons about (still clickable, they pop back after a few seconds) */
+.dmg-hit { translate: 3px -2px !important; filter: brightness(2.2) !important; }
+.dmg-broken { opacity: .4 !important; filter: grayscale(1) !important; rotate: var(--dr, 8deg) !important; translate: 0 var(--dy, 10px) !important; }
+/* "scroll to continue" prompt: shows while the mini game is waiting for a tap, so people know they can just scroll on */
+.scrollcue { position: fixed; z-index: 29; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 2px; pointer-events: none;
+  font: 700 .72rem var(--pixel); text-transform: uppercase; letter-spacing: .14em; color: var(--sun); text-shadow: 2px 2px 0 #000; white-space: nowrap; }
+.scrollcue.show { display: flex; }
+.scrollcue i { font-style: normal; font-size: 1rem; animation: cueBob 1s ease-in-out infinite; }
+@keyframes cueBob { 50% { transform: translateY(6px); } }
+@media (max-width: 560px) { .scrollcue { bottom: calc(110px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .scrollcue i { animation: none; } }
 /* Hero */
 .hero .wrap { padding-block: 6.5rem 5rem; }
 .hero-in { max-width: 760px; transition: transform .2s ease-out; position: relative; }
@@ -504,6 +518,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
 </div>
 <div class="achv" id="achv" aria-live="polite"></div>
 <div class="joy" id="joy" aria-label="Joystick: drag to move your character"><i></i><span>MOVE</span></div>
+<div class="scrollcue" id="scrollcue" aria-hidden="true"><span>Scroll to continue</span><i>&#9660;</i></div>
 <div class="hud" aria-live="off">
   <div class="row"><span class="lives" id="lives">&hearts;&hearts;&hearts;</span><span class="sc" id="score">Score 00000</span><span id="hiscore">Hi 00000</span></div>
   <div class="hint" id="hint">Click to shoot · WASD to move</div>
@@ -710,8 +725,8 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
         <label for="bPhoto" class="b-photo-btn"><span id="bPhotoTxt">Add your photo</span><input id="bPhoto" type="file" accept="image/*" capture="user"></label>
       </div>
       <div class="b-fields">
-        <label for="bName">Full name<input id="bName" autocomplete="name" placeholder="Your name" required></label>
-        <label for="bMsg">Message<input id="bMsg" autocomplete="off" placeholder="Say hi to Kristian"></label>
+        <label for="bName">Full name<input id="bName" maxlength="40" autocomplete="name" placeholder="Your name" required></label>
+        <label for="bMsg">Message<input id="bMsg" maxlength="60" autocomplete="off" placeholder="Say hi to Kristian"></label>
       </div>
       <div class="b-score">Your best<b id="bScore">0</b></div>
       <button class="btn primary" type="submit" id="bSend">Sign the board</button>
@@ -836,6 +851,35 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     ME.x = Math.max(30, Math.min(W - 30, ME.x + vx / len * 5.5 * k)); ME.y = Math.max(70, Math.min(H - 50, ME.y + vy / len * 5.5 * k));
     ME.tx = ME.x; ME.ty = ME.y;
   }
+  /* aliens also attack the page itself: headline letters, buttons, cards and badges get knocked loose, then pop back after a while */
+  var domT = [], domAt = 0, DOM_SEL = '.btn, .play, .inst-tile, .social, .badge, .glitch > span, h2 .lt, .hi, .game h3, .quest b, .counter b';
+  function refreshDom() {
+    if (reduce) return;
+    var keep = new Map(); domT.forEach(function (t) { keep.set(t.el, t); });
+    var out = [];
+    document.querySelectorAll(DOM_SEL).forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4 || r.width > 420 || r.bottom < 60 || r.top > innerHeight) return;
+      var old = keep.get(el) || { el: el, hp: el.matches('.lt, .glitch > span') ? 1 : 3, max: el.matches('.lt, .glitch > span') ? 1 : 3, down: 0 };
+      old.x = r.left + r.width / 2; old.y = r.top + r.height / 2; old.w = r.width; old.sy = scrollY;
+      out.push(old);
+    });
+    domT.forEach(function (t) { if (t.down > 0 && out.indexOf(t) < 0) out.push(t); });
+    domT = out;
+  }
+  function hitEl(t, boss) {
+    t.hp -= boss ? 2 : 1;
+    t.el.classList.add('dmg-hit'); setTimeout(function () { t.el.classList.remove('dmg-hit'); }, 110);
+    if (t.hp <= 0 && !t.down) {
+      t.down = 700; t.el.style.setProperty('--dr', ((Math.random() - .5) * 50) + 'deg'); t.el.style.setProperty('--dy', (8 + Math.random() * 18) + 'px');
+      t.el.classList.add('dmg-broken');
+    }
+  }
+  function stepDom(k) {
+    if (reduce) return;
+    domAt -= k; if (domAt <= 0) { refreshDom(); domAt = 20; }
+    domT.forEach(function (t) { if (t.down > 0) { t.down -= k; if (t.down <= 0) { t.down = 0; t.hp = t.max; t.el.classList.remove('dmg-broken'); } } });
+  }
   function spawnBoss() {
     Z.zs.push({ x: Math.random() * (W - 120) + 20, y: -130, hp: 30, maxhp: 30, boss: true, big: true, sz: 10, sp: 0.3, ph: 0, hit: 0 });
     floatText(W / 2, H * 0.35, 'BOSS INCOMING!', C.coral, true); Z.shake = 10; beep([[110, .25], [90, .25], [70, .4]], 'sawtooth');
@@ -856,7 +900,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     ME.x = ME.tx = null;
     W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
     stars = []; for (var i = 0; i < W * H / 6000; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() < .2 ? 3 : 2, c: [C.sun, C.sky, C.fg][i % 3] });
-    tombs = []; for (var j = 0; j < Math.max(4, Math.round(W / 220)); j++) tombs.push({ x: Math.random() * (W - 40), y: H * 0.3 + Math.random() * H * 0.6 });
+    tombs = []; for (var j = 0; j < Math.max(4, Math.round(W / 220)); j++) tombs.push({ x: Math.random() * (W - 40), y: H * 0.3 + Math.random() * H * 0.6, hp: 3, maxhp: 3, hit: 0, down: 0 });
     VIG = null;
     if (W < 2 || H < 2) return;
     VIG = document.createElement('canvas'); VIG.width = W; VIG.height = H;
@@ -924,6 +968,8 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     Z.texts.forEach(function (t) { t.y -= 0.7 * k; t.life -= k; }); Z.texts = Z.texts.filter(function (t) { return t.life > 0; });
     Z.decals.forEach(function (dc) { dc.life -= k; }); Z.decals = Z.decals.filter(function (dc) { return dc.life > 0; });
     if (Z.power > 0) Z.power -= k;
+    stepDom(k);
+    tombs.forEach(function (t) { if (t.hit > 0) t.hit -= k; if (t.down > 0) { t.down -= k; if (t.down <= 0) { t.down = 0; t.hp = t.maxhp; } } });
     if (Z.mode === 'play' && !Z.over && Z.score >= Z.nextBoss && !Z.zs.some(function (z) { return z.boss; })) { spawnBoss(); Z.nextBoss += 400; }
     Z.drops.forEach(function (dr) {
       dr.life -= k; dr.t = (dr.t || 0) + k;
@@ -940,8 +986,42 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     }
     Z.zs.forEach(function (z) {
       if (Z.over) return;
-      var f = (z.sz || 4) / 4, dx = p.x - (z.x + 16 * f), dy = p.y - (z.y + 20 * f), d = Math.hypot(dx, dy) || 1;
-      z.x += dx / d * z.sp * k; z.y += dy / d * z.sp * k; z.ph += 0.1 * k * Math.max(z.sp, .4) * 2;
+      var f = (z.sz || 4) / 4, zcx = z.x + 16 * f, zcy = z.y + 20 * f, dx = p.x - zcx, dy = p.y - zcy, d = Math.hypot(dx, dy) || 1;
+      /* aliens also go after nearby tombstones and power-up stars, whichever is closest and nearer than you */
+      var tg = null, tgd = Math.min(d, 280);
+      tombs.forEach(function (t) { if (t.down > 0) return; var td = Math.hypot(t.x + 20 - zcx, t.y + 22 - zcy); if (td < tgd) { tgd = td; tg = { kind: 't', o: t, x: t.x + 20, y: t.y + 22 }; } });
+      Z.drops.forEach(function (dr) { if (dr.life <= 0) return; var td = Math.hypot(dr.x - zcx, dr.y - zcy); if (td < tgd) { tgd = td; tg = { kind: 'd', o: dr, x: dr.x, y: dr.y }; } });
+      domT.forEach(function (t) {
+        if (t.down > 0) return;
+        var ty = t.y + (t.sy - scrollY), td = Math.hypot(t.x - zcx, ty - zcy);
+        if (td < tgd) { tgd = td; tg = { kind: 'e', o: t, x: t.x, y: ty }; }
+      });
+      z.atk = (z.atk || 0) - k;
+      if (tg && tgd < 24 * f + 12 + (tg.kind === 'e' ? Math.min(tg.o.w, 80) / 2 : 0)) {
+        /* in reach: stop and claw at it */
+        if (z.atk <= 0) {
+          z.atk = z.boss ? 25 : 45; z.hit = Math.max(z.hit, 0);
+          if (tg.kind === 't') {
+            tg.o.hp -= z.boss ? 2 : 1; tg.o.hit = 8;
+            for (var ti = 0; ti < 5; ti++) Z.gore.push({ x: tg.x, y: tg.y, vx: (Math.random() - .5) * 5, vy: -Math.random() * 4, life: 22, c: '#3a3f6e', s: 4, gr: true });
+            beep([[150, .05]], 'square');
+            if (tg.o.hp <= 0) {
+              tg.o.down = 1100; floatText(tg.x, tg.y - 10, 'SMASHED!', C.coral, false);
+              for (var tj = 0; tj < 14; tj++) Z.gore.push({ x: tg.x, y: tg.y, vx: (Math.random() - .5) * 9, vy: -Math.random() * 7, life: 36, c: ['#3a3f6e', '#161936', '#a7aad6'][tj % 3], s: 5, gr: true });
+            }
+          } else if (tg.kind === 'e') {
+            hitEl(tg.o, z.boss); beep([[170, .04]], 'square');
+            for (var ei = 0; ei < 4; ei++) Z.gore.push({ x: tg.x, y: tg.y, vx: (Math.random() - .5) * 6, vy: -Math.random() * 4, life: 20, c: ['#5fe1ff', '#9b8cff', '#ffc94a'][ei % 3], s: 4, gr: true });
+          } else {
+            tg.o.life = 0; floatText(tg.x, tg.y - 14, 'STAR LOST', C.coral, false);
+            for (var si = 0; si < 10; si++) Z.gore.push({ x: tg.x, y: tg.y, vx: (Math.random() - .5) * 7, vy: (Math.random() - .5) * 7, life: 24, c: C.lime, s: 4 });
+          }
+        }
+        z.ph += 0.1 * k;
+      } else {
+        var mx2 = tg ? tg.x - zcx : dx, my2 = tg ? tg.y - zcy : dy, md2 = Math.hypot(mx2, my2) || 1;
+        z.x += mx2 / md2 * z.sp * k; z.y += my2 / md2 * z.sp * k; z.ph += 0.1 * k * Math.max(z.sp, .4) * 2;
+      }
       if (z.hit > 0) z.hit -= k;
       if (d < 26 * f) {
         z.dead = true;
@@ -1030,7 +1110,11 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     g.fillStyle = mg; g.fillRect(mx - mr * 3.2, my - mr * 3.2, mr * 6.4, mr * 6.4);
     for (var yy = -mr; yy <= mr; yy += 4) { var hw = Math.sqrt(mr * mr - yy * yy); g.fillStyle = yy < -10 ? '#fff4c8' : '#f0dc96'; g.fillRect(Math.round(mx - hw), my + yy, Math.round(hw * 2), 4); }
     g.fillStyle = 'rgba(180,160,90,.5)'; g.fillRect(mx - 18, my - 8, 12, 8); g.fillRect(mx + 10, my + 14, 8, 8);
-    tombs.forEach(function (t) { drawSprite(g, SPR.tomb, t.x, t.y, 5, { S: '#3a3f6e', k: '#161936' }); });
+    tombs.forEach(function (t) {
+      if (t.down > 0) { g.globalAlpha = .5; g.fillStyle = '#3a3f6e'; g.fillRect(Math.round(t.x + 6), Math.round(t.y + 34), 12, 6); g.fillRect(Math.round(t.x + 22), Math.round(t.y + 38), 10, 4); g.fillRect(Math.round(t.x + 14), Math.round(t.y + 40), 8, 4); g.globalAlpha = 1; return; }
+      drawSprite(g, SPR.tomb, t.x, t.y, 5, t.hit > 0 ? { S: '#fff', k: '#fff' } : { S: '#3a3f6e', k: '#161936' });
+      if (t.hp < t.maxhp) { g.fillStyle = '#000'; g.fillRect(Math.round(t.x + 4), Math.round(t.y - 10), 32, 6); g.fillStyle = C.coral; g.fillRect(Math.round(t.x + 5), Math.round(t.y - 9), 30 * t.hp / t.maxhp, 4); }
+    });
     // goo splats left on the ground
     Z.decals.forEach(function (dc) {
       g.globalAlpha = Math.min(.55, dc.life / 300); g.fillStyle = '#3a2f7a';
@@ -1113,6 +1197,9 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     hintEl.textContent = touch
       ? (Z.over ? 'Game over · tap to play again' : 'Tap to shoot · use the pad to move')
       : (Z.over ? 'Game over · click to play again' : 'Click to shoot · WASD to move');
+    /* on a phone the mini game needs a tap to start (the first tap just dismisses the intro), so point people at scrolling instead */
+    var cue = document.getElementById('scrollcue');
+    if (cue) cue.classList.toggle('show', !!(touch && !document.getElementById('boot') && (Z.mode === 'demo' || Z.over) && scrollY < 160));
   }
 
   /* ---------- little instruments that play themselves ---------- */
@@ -1899,36 +1986,25 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     });
   }
 
-  /* ---------- visitor leaderboard on the real website: saved in a free Firebase (Firestore) database ---------- */
-  /* The Firebase project that stores the board. Its safety rules (in the Firebase console) decide what visitors may write. */
-  var FB_PROJECT = 'kds-leaderboard', FB_KEY = '';
+  /* ---------- visitor leaderboard: photo, full name, message and best score (db + assets) ---------- */
   (function () {
     var list = document.getElementById('boardList'), form = document.getElementById('boardForm'), note = document.getElementById('boardNote');
     var inN = document.getElementById('bName'), inM = document.getElementById('bMsg'), inP = document.getElementById('bPhoto'), prev = document.getElementById('bPreview');
-    var pTxt = document.getElementById('bPhotoTxt'), outS = document.getElementById('bScore'), send = document.getElementById('bSend');
-    if (!list || !form) return;
-    if (!FB_PROJECT) { list.innerHTML = '<li class="board-empty">The leaderboard is coming soon!</li>'; return; }
-    var BASE = 'https://firestore.googleapis.com/v1/projects/' + FB_PROJECT + '/databases/(default)/documents/board';
+    var pTxt = document.getElementById('bPhotoTxt'), pWrap = document.getElementById('bPhotoWrap'), outS = document.getElementById('bScore'), send = document.getElementById('bSend');
+    if (!list || !window.claude || !window.claude.use) { if (list) list.innerHTML = '<li class="board-empty">The high-score board works on the Claude version of this site.</li>'; return; }
     var BAD = ['fuck', 'shit', 'bitch', 'dick', 'cunt', 'nigg', 'fag', 'slut', 'whore', 'porn', 'penis', 'vagina', 'rape', 'kys'];
     function clean(s) { var low = s.toLowerCase().replace(/[^a-z]/g, ''); return !BAD.some(function (w) { return low.indexOf(w) >= 0; }); }
     function bestScore() { var h = 0; try { h = +localStorage.getItem('kmg-zhi') || 0; } catch (e) {} return Math.max(h, hi || 0, Z.score || 0); }
     setInterval(function () { outS.textContent = String(bestScore()); }, 1000); outS.textContent = String(bestScore());
-    /* every signing makes a brand-new entry with its own random id; this browser remembers its entries to mark them "YOU" */
-    function newId() { return Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
-    var myIds = []; try { myIds = JSON.parse(localStorage.getItem('kds-board-ids') || '[]'); } catch (e) {}
-    try { var old = localStorage.getItem('kds-board-id'); if (old && myIds.indexOf(old) < 0) myIds.push(old); } catch (e) {}
-    function saveIds() { try { localStorage.setItem('kds-board-ids', JSON.stringify(myIds.slice(-200))); } catch (e) {} }
-    var newPhoto = null;
-    /* shrink a picked photo to a small 160px square JPEG, stored right in the entry */
+    var db = null, assets = null, uid = null, owner = false, mine = null, newPhoto = null;
+    /* shrink a picked photo to a 256px square JPEG before uploading it */
     function squareJpeg(file) {
       return new Promise(function (ok, bad) {
         var img = new Image(), url = URL.createObjectURL(file);
         img.onload = function () {
-          var s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 160;
-          c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 160, 160);
-          URL.revokeObjectURL(url); var q = .8, d = c.toDataURL('image/jpeg', q);
-          while (d.length > 38000 && q > .3) { q -= .1; d = c.toDataURL('image/jpeg', q); }
-          ok(d);
+          var s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 256;
+          c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+          URL.revokeObjectURL(url); c.toBlob(function (b) { b ? ok(b) : bad(); }, 'image/jpeg', .85);
         };
         img.onerror = function () { URL.revokeObjectURL(url); bad(); };
         img.src = url;
@@ -1936,64 +2012,72 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     }
     inP.addEventListener('change', function () {
       var f = inP.files && inP.files[0]; if (!f) return;
-      squareJpeg(f).then(function (d) { newPhoto = d; prev.src = d; prev.hidden = false; pTxt.textContent = 'Change photo'; })
+      squareJpeg(f).then(function (b) { newPhoto = b; prev.src = URL.createObjectURL(b); prev.hidden = false; pTxt.textContent = 'Change photo'; })
         .catch(function () { note.textContent = 'That picture could not be opened. Try another one.'; });
     });
-    function val(f, k) { var v = f && f[k]; if (!v) return ''; return v.stringValue !== undefined ? v.stringValue : v.integerValue !== undefined ? +v.integerValue : ''; }
-    function row(d, isMe, i) {
-      var li = document.createElement('li'); if (isMe) li.className = 'me';
+    function row(d, me, id, i) {
+      var li = document.createElement('li'); if (me) li.className = 'me';
       var rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = ['1ST', '2ND', '3RD'][i] || ((i + 1) + 'TH');
       var av = document.createElement('span'); av.className = 'av';
-      if (typeof d.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.photo)) av.style.backgroundImage = 'url("' + d.photo + '")';
+      if (typeof d.photo === 'string' && /^[0-9a-f]{32}$/.test(d.photo)) av.style.backgroundImage = 'url("/_blob/' + d.photo + '")';
       var who = document.createElement('span'); who.className = 'who';
-      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(d.name || 'Player');
-      var msg = document.createElement('span'); msg.className = 'msg'; msg.textContent = String(d.msg || '');
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(d.name || 'Player').slice(0, 40);
+      var msg = document.createElement('span'); msg.className = 'msg'; msg.textContent = String(d.msg || '').slice(0, 60);
       who.appendChild(nm); if (d.msg) who.appendChild(msg);
       var sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = String(Math.max(0, Math.floor(+d.score || 0))).padStart(5, '0');
-      [rk, av, who, sc, document.createElement('span')].forEach(function (n) { li.appendChild(n); });
+      var tail = document.createElement('span');
+      if (owner) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'del'; b.textContent = 'X'; b.title = 'Remove this entry';
+        b.addEventListener('click', function () {
+          db.doc('board/' + id).delete().then(function () { if (assets && d.photo) assets.delete(d.photo).catch(function () {}); }).catch(function () { note.textContent = 'Could not remove that entry.'; });
+        });
+        tail.appendChild(b);
+      }
+      [rk, av, who, sc, tail].forEach(function (n) { li.appendChild(n); });
       return li;
     }
-    /* read every entry, a page at a time */
-    function fetchAll(token, acc) {
-      var url = BASE + '?pageSize=300' + (token ? '&pageToken=' + encodeURIComponent(token) : '') + (FB_KEY ? '&key=' + encodeURIComponent(FB_KEY) : '');
-      return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
-        acc = acc.concat(j.documents || []);
-        return j.nextPageToken && acc.length < 3000 ? fetchAll(j.nextPageToken, acc) : { documents: acc };
+    Promise.all([window.claude.use('db'), window.claude.use('user'), window.claude.use('assets')]).then(function (res) {
+      db = res[0]; var user = res[1]; assets = res[2];
+      if (!assets) pWrap.hidden = true;
+      if (!db) { list.innerHTML = '<li class="board-empty">Sign in to Claude to see the high scores.</li>'; return; }
+      return Promise.all([user ? user.id() : null, user ? user.isOwner() : false, user ? user.can('data.write') : null]).then(function (u) {
+        uid = u[0]; owner = !!u[1];
+        if (u[2] !== false && uid) form.hidden = false; else note.textContent = 'You can look, but only invited players can sign the board.';
+        var timer = setTimeout(function () { var e = list.querySelector('.board-empty'); if (e) e.textContent = 'The scores can’t be reached right now.'; }, 10000);
+        db.collection('board').orderBy('score', 'desc').limit(15).onSnapshot(function (snap) {
+          clearTimeout(timer); list.textContent = '';
+          if (snap.empty) { var e = document.createElement('li'); e.className = 'board-empty'; e.textContent = 'No scores yet. Be the first to sign!'; list.appendChild(e); return; }
+          snap.docs.forEach(function (d, i) {
+            var dd = d.data() || {}; list.appendChild(row(dd, d.id === uid, d.id, i));
+            if (d.id === uid) {
+              mine = dd; send.textContent = 'Update my entry';
+              if (!inN.value) inN.value = dd.name || ''; if (!inM.value) inM.value = dd.msg || '';
+              if (dd.photo && prev.hidden) { prev.src = '/_blob/' + dd.photo; prev.hidden = false; pTxt.textContent = 'Change photo'; }
+            }
+          });
+        }, function () { clearTimeout(timer); list.innerHTML = '<li class="board-empty">The high-score board is offline right now.</li>'; });
       });
-    }
-    function load() {
-      return fetchAll('', []).then(function (j) {
-        var rows = (j.documents || []).map(function (doc) {
-          var f = doc.fields || {}; return { id: doc.name.split('/').pop(), name: val(f, 'name'), msg: val(f, 'msg'), score: val(f, 'score'), photo: val(f, 'photo') };
-        }).filter(function (d) { return d.name && clean(String(d.name)) && clean(String(d.msg || '')); });
-        rows.sort(function (a, b) { return (+b.score || 0) - (+a.score || 0); });
-        list.textContent = '';
-        if (!rows.length) { var e = document.createElement('li'); e.className = 'board-empty'; e.textContent = 'No scores yet. Be the first to sign!'; list.appendChild(e); }
-        rows.slice(0, 50).forEach(function (d, i) { list.appendChild(row(d, myIds.indexOf(d.id) >= 0, i)); });
-      }).catch(function () { list.innerHTML = '<li class="board-empty">The high-score board is offline right now.</li>'; });
-    }
-    form.hidden = false;
-    load(); setInterval(function () { if (!document.hidden) load(); }, 30000);
+    }).catch(function () { list.innerHTML = '<li class="board-empty">The high-score board is offline right now.</li>'; });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var name = inN.value.trim().replace(/\s+/g, ' '), msg = inM.value.trim().replace(/\s+/g, ' ');
+      if (!db || !uid) return;
+      var name = inN.value.trim().replace(/\s+/g, ' ').slice(0, 40), msg = inM.value.trim().replace(/\s+/g, ' ').slice(0, 60);
       if (!name) { note.textContent = 'Type your name first.'; return; }
       if (!clean(name) || !clean(msg)) { note.textContent = 'Keep it friendly! Try different words.'; return; }
-      if (name.length + msg.length > 400000) { note.textContent = 'That is too much text to save. Try a shorter message.'; return; }
       send.disabled = true; note.textContent = 'Saving...';
-      var id = newId(), photo = newPhoto || '';
-      var fields = { name: { stringValue: name }, msg: { stringValue: msg }, score: { integerValue: String(Math.min(9999999, bestScore())) }, at: { timestampValue: new Date().toISOString() } };
-      if (photo) fields.photo = { stringValue: photo };
-      fetch(BASE + '/' + id + (FB_KEY ? '?key=' + encodeURIComponent(FB_KEY) : ''), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
-        .then(function (r) {
-          if (!r.ok) throw new Error(r.status);
-          myIds.push(id); saveIds();
-          /* clear the form so the next entry starts fresh */
-          newPhoto = null; inM.value = ''; prev.hidden = true; prev.removeAttribute('src'); pTxt.textContent = 'Add your photo'; inP.value = '';
-          note.textContent = 'You’re on the board! Sign again any time to add another entry.'; unlock('Signed the high-score board'); beep([[784, .06], [988, .06], [1319, .12]]); return load();
-        })
-        .catch(function () { note.textContent = 'Could not save. Try again in a minute.'; })
-        .then(function () { send.disabled = false; });
+      var oldPhoto = mine && mine.photo;
+      var up = (newPhoto && assets) ? assets.upload(newPhoto, { type: 'image/jpeg' }).then(function (r) { return r.id; }) : Promise.resolve(oldPhoto || null);
+      up.then(function (photoId) {
+        var body = { name: name, msg: msg, score: Math.max(bestScore(), (mine && +mine.score) || 0), at: new Date().toISOString() };
+        if (photoId) body.photo = photoId;
+        return db.doc('board/' + uid).set(body).then(function () {
+          if (newPhoto && oldPhoto && oldPhoto !== photoId) assets.delete(oldPhoto).catch(function () {});
+          newPhoto = null; note.textContent = 'You’re on the board!'; unlock('Signed the high-score board'); beep([[784, .06], [988, .06], [1319, .12]]);
+        });
+      }).catch(function (err) {
+        var c = err && err.code;
+        note.textContent = c === 'too_large' ? 'That photo is too big.' : c === 'quota_exceeded' || c === 'quota_or_state' ? 'The board is full right now.' : 'Could not save. You may need to be invited to sign.';
+      }).then(function () { send.disabled = false; });
     });
   })();
   /* ---------- sparkle trail behind the mouse ---------- */
@@ -2026,4 +2110,5 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
   requestAnimationFrame(loop);
 })();
 </script>
+
 </body></html>
