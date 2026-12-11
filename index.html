@@ -2003,8 +2003,8 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       if (!sq) return false;
       if (sq.indexOf('kristian') >= 0 || sq.indexOf('kristan') >= 0 || sq.indexOf('krystian') >= 0) return true;
       if (toks.some(function (t) { return !SAFE_NAMES[t] && t.length >= 6 && lev(t, 'kristian') <= 1; })) return true;
-      if (sq.length >= 8 && approx(sq, 'dossantos', 1)) return true;
-      if (toks.indexOf('dos') >= 0 && toks.some(function (t) { return t.charAt(0) === 's'; })) return true;
+      /* "dos Santos" alone is a common Brazilian surname, so it is allowed; only an owner-style first name with it is reserved */
+      if (approx(sq, 'dossantos', 1) && toks.some(function (t) { return t === 'k' || t === 'kris' || t === 'kd' || t === 'kristi' || t === 'kristy'; })) return true;
       if (approx(sq, 'agentkds', 1) || toks.indexOf('kds') >= 0 || sq === 'kds') return true;
       if (toks.some(function (t) { return t === 'admin' || t === 'owner' || t === 'moderator' || t === 'creator' || t === 'official'; })) return true;
       return false;
