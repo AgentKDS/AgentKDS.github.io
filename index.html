@@ -306,6 +306,52 @@ h2[data-anim].pre { opacity: 1; }
   .board-head { display: none; }
   .board-list li:not(.board-empty) { grid-template-columns: 2.4rem 3rem minmax(0, 1fr) 4.2rem auto; gap: .5rem; }
 }
+/* ---------- bug & complaint board ---------- */
+.bug-wrap { background: rgba(5,6,15,.9); border: 4px solid var(--coral); box-shadow: 8px 8px 0 #000, 0 0 30px rgba(255,107,107,.18); padding: 1rem 1.2rem; font-family: var(--pixel); }
+.bug-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding-bottom: .8rem; border-bottom: 2px dashed var(--line); }
+.bug-chip, .bug-act { font: 700 .7rem var(--pixel); text-transform: uppercase; letter-spacing: .08em; color: var(--fg); background: #05060f; border: 2px solid var(--line); padding: .4rem .6rem; cursor: pointer; }
+.bug-chip[aria-pressed="true"], .bug-chip.on { background: var(--sky); color: var(--bg); border-color: var(--sky); }
+.bug-act { color: var(--sky); border-color: var(--sky); }
+.bug-act:disabled { opacity: .5; cursor: default; }
+.bug-act.owner { color: var(--sun); border-color: var(--sun); }
+.bug-list { list-style: none; margin: 0; padding: 0; }
+.bug-list > li { padding: .8rem 0; border-bottom: 1px solid rgba(47,52,112,.6); display: grid; gap: .5rem; }
+.bug-list > li:last-child { border-bottom: 0; }
+.bug-top { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.bug-num { color: var(--sun); }
+.bug-badge { padding: .1rem .45rem; border: 2px solid var(--line); }
+.bug-badge.new { color: var(--sky); border-color: var(--sky); }
+.bug-badge.fixing { color: var(--sun); border-color: var(--sun); }
+.bug-badge.fixed { color: var(--lime); border-color: var(--lime); }
+.bug-badge.wontfix { color: var(--muted); }
+.bug-text { font-family: var(--body); color: #d9d7f5; overflow-wrap: anywhere; font-size: .95rem; }
+.bug-who { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.bug-shot { max-width: min(100%, 320px); border: 3px solid var(--line); box-shadow: 3px 3px 0 #000; }
+.bug-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bug-replies { display: grid; gap: .5rem; margin-top: .2rem; padding: .7rem; border-left: 4px solid var(--sky); background: rgba(13,15,32,.85); }
+.bug-replies[hidden] { display: none !important; }
+.bug-reply { font-family: var(--body); font-size: .9rem; color: #d9d7f5; overflow-wrap: anywhere; }
+.bug-reply b { font: 700 .7rem var(--pixel); text-transform: uppercase; letter-spacing: .06em; color: var(--sky); margin-right: .4rem; }
+.bug-reply.owner b { color: var(--sun); }
+.bug-reply.owner b::after { content: " \2605"; }
+.bug-rform { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bug-rform input, .bug-form input, .bug-form select, .bug-form textarea, .bug-login input { font: 700 .9rem var(--pixel); color: var(--fg); background: #05060f; border: 3px solid var(--fg); padding: .5rem .6rem; max-width: 100%; }
+.bug-rform input.rt { flex: 1; min-width: 160px; font-family: var(--body); }
+.bug-form textarea { font-family: var(--body); font-weight: 400; min-height: 6rem; width: 100%; resize: vertical; }
+.bug-form { display: grid; gap: .9rem; margin-top: 1.2rem; background: rgba(13,15,32,.85); border: 3px solid var(--line); padding: 1rem; }
+.bug-form[hidden] { display: none !important; }
+.bug-form label, .bug-form .lbl { display: grid; gap: .3rem; font: 700 .7rem var(--pixel); text-transform: uppercase; letter-spacing: .1em; color: var(--sky); }
+.bug-form input:focus, .bug-form select:focus, .bug-form textarea:focus, .bug-rform input:focus { outline: 3px solid var(--sun); outline-offset: 2px; }
+.bug-grid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.bug-priv { display: flex; gap: .6rem; align-items: flex-start; font: 700 .72rem var(--pixel); text-transform: uppercase; letter-spacing: .06em; color: var(--fg); }
+.bug-priv input { width: 1.2rem; height: 1.2rem; margin-top: .1rem; accent-color: var(--coral); }
+.bug-login { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.bug-login[hidden] { display: none !important; }
+.bug-safe { font: 700 .7rem var(--pixel); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.board-list li.has-rep { grid-template-columns: 3.6rem 3.4rem minmax(0, 1fr) 5.5rem auto; }
+.board-list .rep-slot { grid-column: 1 / -1; display: grid; gap: .5rem; text-transform: none; }
+.board-list .rep-btn { grid-column: 3 / -1; justify-self: start; }
+@media (max-width: 600px) { .board-list li.has-rep { grid-template-columns: 2.4rem 3rem minmax(0, 1fr) 4.2rem auto; } }
 #trail { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 46; }
 .typing { display: inline-block; overflow: hidden; white-space: nowrap; border-right: 3px solid var(--sun); animation: type 1.6s steps(22) .2s both, caret .8s steps(1) infinite; max-width: 100%; }
 @keyframes type { from { width: 0; } to { width: 22ch; } }
@@ -732,6 +778,34 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       <button class="btn primary" type="submit" id="bSend">Sign the board</button>
     </form>
     <p class="board-note" id="boardNote"></p>
+  </section>
+  <section class="wrap" id="bugs" data-achv="Found the bug board">
+    <div class="tag">Help &middot; Bugs &amp; ideas</div>
+    <h2>Bug &amp; idea board</h2>
+    <p class="board-intro">Found a bug in one of my games? Too hard, too easy, or have an idea? Tell me here! Everyone can see public reports and reply. Need to keep it between us? Tick <b>Private</b> and only I will see it.</p>
+    <div class="bug-wrap">
+      <div class="bug-bar" id="bugFilters" role="group" aria-label="Filter by game"></div>
+      <ol class="bug-list" id="bugList"><li class="board-empty">Loading reports&hellip;</li></ol>
+      <div class="bug-login" id="bugLoginRow" hidden>
+        <input id="bugPass" type="password" autocomplete="off" placeholder="Kristian passcode" aria-label="Kristian passcode">
+        <button class="bug-act owner" type="button" id="bugLoginGo">Unlock</button>
+      </div>
+    </div>
+    <form class="bug-form" id="bugForm" hidden>
+      <div class="lbl">Which game?<div class="bug-row" id="bugGames" role="radiogroup" aria-label="Which game"></div></div>
+      <div class="bug-grid">
+        <label for="bugType">What is it?<select id="bugType"><option value="bug">Bug (something is broken)</option><option value="balance">Too hard or too easy</option><option value="idea">Idea</option><option value="complaint">Complaint</option></select></label>
+        <label for="bugDevice">Device (optional)<input id="bugDevice" autocomplete="off" placeholder="iPhone, laptop, Chromebook..." maxlength="60"></label>
+        <label for="bugName">Your name (optional)<input id="bugName" autocomplete="off" placeholder="Nickname is fine" maxlength="40"></label>
+      </div>
+      <label for="bugText">What happened?<textarea id="bugText" maxlength="1500" placeholder="What did you do, and what went wrong?" required></textarea></label>
+      <div class="bug-row"><label for="bugShot" class="b-photo-btn"><span id="bugShotTxt">Add a screenshot</span><input id="bugShot" type="file" accept="image/*"></label><img id="bugShotPrev" alt="" class="bug-shot" hidden></div>
+      <label class="bug-priv" for="bugPriv"><input id="bugPriv" type="checkbox"><span>Private: only Kristian can read this. It will not show on the page.</span></label>
+      <label for="bugContact" id="bugContactRow" hidden>Email so I can write back (optional)<input id="bugContact" type="email" autocomplete="off" placeholder="you@example.com" maxlength="120"></label>
+      <p class="bug-safe">Please do not put your address, phone number or other personal details in a public report.</p>
+      <div class="bug-row"><button class="btn primary" type="submit" id="bugSend">Send report</button><button class="bug-act owner" type="button" id="bugLoginBtn">Kristian login</button></div>
+    </form>
+    <p class="board-note" id="bugNote"></p>
   </section>
 </main>
 <footer><div class="wrap">
@@ -2039,7 +2113,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     });
     function val(f, k) { var v = f && f[k]; if (!v) return ''; return v.stringValue !== undefined ? v.stringValue : v.integerValue !== undefined ? +v.integerValue : ''; }
     function row(d, isMe, i) {
-      var li = document.createElement('li'); if (isMe) li.className = 'me';
+      var li = document.createElement('li'); if (isMe) li.className = 'me'; if (d.id) li.setAttribute('data-id', d.id);
       var rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = ['1ST', '2ND', '3RD'][i] || ((i + 1) + 'TH');
       var av = document.createElement('span'); av.className = 'av';
       if (typeof d.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.photo)) av.style.backgroundImage = 'url("' + d.photo + '")';
@@ -2123,6 +2197,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       }).catch(function () { note.textContent = 'Could not check the passcode in this browser.'; return false; });
     }
     inN.addEventListener('input', function () { if (!looksLikeOwner(inN.value)) { passRow.hidden = true; inPass.value = ''; } });
+    window.__kdsLooks = looksLikeOwner; window.__kdsHash = hashPass; window.__kdsOwnerHash = OWNER_HASH;
     form.hidden = false;
     load(); setInterval(function () { if (!document.hidden) load(); }, 30000);
     form.addEventListener('submit', function (e) {
@@ -2150,6 +2225,227 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
         .then(function () { send.disabled = false; });
       });
     });
+  })();
+  /* ---------- bug & idea board + replies (also on the high-score entries) ---------- */
+  /* Stored in the same free Firebase as the high scores, in three collections:
+     reports (public), replies (public: replies, "me too" and status notes), private_reports (write-only: nobody can list them). */
+  (function () {
+    var list = document.getElementById('bugList'), form = document.getElementById('bugForm'), note = document.getElementById('bugNote');
+    if (!list || !form || !FB_PROJECT) return;
+    var ROOT = 'https://firestore.googleapis.com/v1/projects/' + FB_PROJECT + '/databases/(default)/documents/';
+    var KEYQ = FB_KEY ? 'key=' + encodeURIComponent(FB_KEY) : '';
+    var GAMES = ['Arcane Brawl', 'Dragon of Ashvale', 'Open Stand', 'Solar Odyssey', 'This website'];
+    var TYPES = { bug: 'Bug', balance: 'Balance', idea: 'Idea', complaint: 'Complaint' };
+    var STATUS = { fixing: 'Working on it', fixed: 'Fixed', wontfix: 'Will not fix' };
+    var BAD = ['fuck', 'shit', 'bitch', 'dick', 'cunt', 'nigg', 'fag', 'slut', 'whore', 'porn', 'penis', 'vagina', 'rape', 'kys'];
+    function clean(s) { var low = String(s).toLowerCase().replace(/[^a-z]/g, ''); return !BAD.some(function (w) { return low.indexOf(w) >= 0; }); }
+    function hasLink(s) { return /https?:|www\.|\.(com|net|org|io|ru|xyz)\b/i.test(s); }
+    function rid() { return Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+    function ls(k, d) { try { return JSON.parse(localStorage.getItem(k) || d); } catch (e) { return JSON.parse(d); } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    var myMeToo = ls('kds-metoo', '[]'), myReports = ls('kds-report-ids', '[]');
+    var owner = false, reports = [], replies = {}, filter = '', openT = {}, failed = false;
+    function val(f, k) { var v = f && f[k]; if (!v) return ''; return v.stringValue !== undefined ? v.stringValue : v.integerValue !== undefined ? +v.integerValue : v.booleanValue !== undefined ? v.booleanValue : v.timestampValue !== undefined ? v.timestampValue : ''; }
+    function fetchAll(col, token, acc) {
+      var url = ROOT + col + '?pageSize=300' + (token ? '&pageToken=' + encodeURIComponent(token) : '') + (KEYQ ? '&' + KEYQ : '');
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+        acc = acc.concat(j.documents || []);
+        return j.nextPageToken && acc.length < 3000 ? fetchAll(col, j.nextPageToken, acc) : acc;
+      });
+    }
+    function put(col, id, fields) {
+      return fetch(ROOT + col + '/' + id + (KEYQ ? '?' + KEYQ : ''), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); });
+    }
+    function S(v) { return { stringValue: String(v) }; }
+    function cooldown() { var t = +localStorage.getItem('kds-bug-last') || 0; return Date.now() - t < 30000; }
+    function stamp() { try { localStorage.setItem('kds-bug-last', String(Date.now())); } catch (e) {} }
+    function ago(iso) { var d = Date.parse(iso); if (!d) return ''; var m = Math.max(0, (Date.now() - d) / 60000); return m < 60 ? Math.floor(m) + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : Math.floor(m / 1440) + 'd ago'; }
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+
+    /* ---- reading ---- */
+    function load() {
+      return Promise.all([fetchAll('reports', '', []), fetchAll('replies', '', [])]).then(function (res) {
+        failed = false;
+        reports = res[0].map(function (d) {
+          var f = d.fields || {};
+          return { id: d.name.split('/').pop(), game: String(val(f, 'game')), type: String(val(f, 'type')), text: String(val(f, 'text')), device: String(val(f, 'device')), name: String(val(f, 'name')), photo: String(val(f, 'photo')), at: String(val(f, 'at')) };
+        }).filter(function (r) { return r.text && clean(r.text) && clean(r.name); });
+        reports.sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); });
+        reports.forEach(function (r, i) { r.num = i + 1; });
+        replies = {};
+        res[1].forEach(function (d) {
+          var f = d.fields || {}, t = String(val(f, 'target')); if (!t) return;
+          var o = { id: d.name.split('/').pop(), kind: String(val(f, 'kind')) || 'reply', name: String(val(f, 'name')), text: String(val(f, 'text')), status: String(val(f, 'status')), owner: val(f, 'owner') === true, at: String(val(f, 'at')) };
+          if (o.kind === 'reply' && !(o.text && clean(o.text) && clean(o.name))) return;
+          (replies[t] = replies[t] || []).push(o);
+        });
+        Object.keys(replies).forEach(function (k) { replies[k].sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); }); });
+        render(); decorateAgain();
+      }).catch(function () {
+        failed = true;
+        list.textContent = '';
+        list.appendChild(el('li', 'board-empty', 'The bug board is warming up. Check back soon!'));
+      });
+    }
+    function countOf(t, kind) { return (replies[t] || []).filter(function (r) { return r.kind === kind; }).length; }
+    function statusOf(t) { var s = 'new'; (replies[t] || []).forEach(function (r) { if (r.kind === 'status' && r.owner && (r.status === 'new' || STATUS[r.status])) s = r.status; }); return s; }
+
+    /* ---- replies box (used under reports and under high-score entries) ---- */
+    function repliesBox(target, isReport) {
+      var box = el('div', 'bug-replies'); box.hidden = !openT[target];
+      function fill() {
+        box.textContent = '';
+        (replies[target] || []).filter(function (r) { return r.kind === 'reply'; }).forEach(function (r) {
+          var p = el('div', 'bug-reply' + (r.owner ? ' owner' : '')); p.appendChild(el('b', '', r.owner ? 'Kristian' : (r.name || 'Guest'))); p.appendChild(document.createTextNode(r.text)); box.appendChild(p);
+        });
+        var rf = el('form', 'bug-rform'), nm = el('input'), tx = el('input', 'rt'), go = el('button', 'bug-act', 'Reply');
+        nm.placeholder = 'Name'; nm.maxLength = 30; nm.style.width = '8rem'; nm.setAttribute('aria-label', 'Your name');
+        tx.placeholder = 'Write a reply'; tx.maxLength = 400; tx.required = true; tx.setAttribute('aria-label', 'Your reply'); go.type = 'submit';
+        if (owner) nm.value = 'Kristian';
+        rf.appendChild(nm); rf.appendChild(tx); rf.appendChild(go); box.appendChild(rf);
+        if (owner && isReport) {
+          var sr = el('div', 'bug-row');
+          [['fixing', 'Working on it'], ['fixed', 'Fixed'], ['wontfix', 'Will not fix'], ['new', 'Reset']].forEach(function (s) {
+            var b = el('button', 'bug-act owner', s[1]); b.type = 'button';
+            b.addEventListener('click', function () { b.disabled = true; put('replies', rid(), { target: S(target), kind: S('status'), status: S(s[0]), owner: { booleanValue: true }, at: { timestampValue: new Date().toISOString() } }).then(load).catch(function () { note.textContent = 'Could not save that.'; b.disabled = false; }); });
+            sr.appendChild(b);
+          });
+          box.appendChild(sr);
+        }
+        rf.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = nm.value.trim().replace(/\s+/g, ' ').slice(0, 30), text = tx.value.trim().replace(/\s+/g, ' ');
+          if (!text) return;
+          if (!clean(name) || !clean(text)) { note.textContent = 'Keep it friendly! Try different words.'; return; }
+          if (hasLink(text) || hasLink(name)) { note.textContent = 'Links are not allowed in replies.'; return; }
+          if (!owner && window.__kdsLooks && window.__kdsLooks(name)) { note.textContent = 'That name is reserved for Kristian. Pick another name.'; return; }
+          if (cooldown()) { note.textContent = 'Slow down a little! Wait 30 seconds between posts.'; return; }
+          go.disabled = true;
+          put('replies', rid(), { target: S(target), kind: S('reply'), name: S(name || (owner ? 'Kristian' : 'Guest')), text: S(text), owner: { booleanValue: owner }, at: { timestampValue: new Date().toISOString() } })
+            .then(function () { stamp(); openT[target] = true; note.textContent = 'Reply posted!'; return load(); })
+            .catch(function () { note.textContent = 'Could not post the reply. Try again in a minute.'; go.disabled = false; });
+        });
+      }
+      fill(); return box;
+    }
+    function toggleBtn(target, box) {
+      var n = countOf(target, 'reply'), b = el('button', 'bug-act', 'Replies (' + n + ')'); b.type = 'button'; b.setAttribute('aria-expanded', String(!box.hidden));
+      b.addEventListener('click', function () { box.hidden = !box.hidden; openT[target] = !box.hidden; b.setAttribute('aria-expanded', String(!box.hidden)); });
+      return b;
+    }
+
+    /* ---- reports ---- */
+    function render() {
+      var sel = reports.filter(function (r) { return !filter || r.game === filter; }).slice().reverse();
+      list.textContent = '';
+      if (!sel.length) { list.appendChild(el('li', 'board-empty', reports.length ? 'No reports for this game yet.' : 'No reports yet. Be the first to help!')); }
+      sel.forEach(function (r) {
+        var t = 'report:' + r.id, st = statusOf(t), li = el('li');
+        var top = el('div', 'bug-top');
+        top.appendChild(el('span', 'bug-num', (r.type === 'idea' ? 'IDEA #' : r.type === 'bug' ? 'BUG #' : 'NOTE #') + String(r.num).padStart(3, '0')));
+        top.appendChild(el('span', '', r.game)); top.appendChild(el('span', '', TYPES[r.type] || 'Report'));
+        top.appendChild(el('span', 'bug-badge ' + st, st === 'new' ? 'New' : STATUS[st] || 'New'));
+        top.appendChild(el('span', '', ago(r.at))); li.appendChild(top);
+        li.appendChild(el('div', 'bug-text', r.text));
+        if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.photo)) { var im = el('img', 'bug-shot'); im.src = r.photo; im.alt = 'Screenshot from the report'; li.appendChild(im); }
+        var who = (r.name ? 'From ' + r.name : 'From a guest') + (r.device ? ' \u00b7 ' + r.device : '') + (myReports.indexOf(r.id) >= 0 ? ' \u00b7 YOU' : '');
+        li.appendChild(el('div', 'bug-who', who));
+        var row = el('div', 'bug-row'), mt = countOf(t, 'metoo'), done = myMeToo.indexOf(r.id) >= 0;
+        var me = el('button', 'bug-act', 'Me too (' + mt + ')'); me.type = 'button'; me.disabled = done;
+        me.addEventListener('click', function () {
+          me.disabled = true;
+          put('replies', rid(), { target: S(t), kind: S('metoo'), owner: { booleanValue: false }, at: { timestampValue: new Date().toISOString() } })
+            .then(function () { myMeToo.push(r.id); lsSet('kds-metoo', myMeToo.slice(-300)); return load(); }).catch(function () { me.disabled = false; });
+        });
+        var box = repliesBox(t, true); row.appendChild(me); row.appendChild(toggleBtn(t, box)); li.appendChild(row); li.appendChild(box); list.appendChild(li);
+      });
+    }
+    var fbar = document.getElementById('bugFilters'), gbar = document.getElementById('bugGames');
+    function chip(parent, label, on, fn) { var b = el('button', 'bug-chip', label); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', fn); parent.appendChild(b); return b; }
+    var fchips = [];
+    ['All games'].concat(GAMES).forEach(function (g, i) {
+      var b = chip(fbar, g, i === 0, function () { filter = i === 0 ? '' : g; fchips.forEach(function (c, j) { c.setAttribute('aria-pressed', String(j === i)); }); render(); });
+      fchips.push(b);
+    });
+    var game = '', gchips = [];
+    GAMES.forEach(function (g) {
+      var b = chip(gbar, g, false, function () { game = g; gchips.forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); }); });
+      b.setAttribute('role', 'radio'); gchips.push(b);
+    });
+
+    /* ---- replies on high-score entries ---- */
+    var board = document.getElementById('boardList');
+    function decorateBoard() {
+      if (!board || failed) return;
+      Array.prototype.forEach.call(board.children, function (li) {
+        var id = li.getAttribute('data-id'); if (!id || li.getAttribute('data-rep') === '1') return;
+        li.setAttribute('data-rep', '1'); li.classList.add('has-rep');
+        var t = 'board:' + id, box = repliesBox(t, false), b = toggleBtn(t, box); b.classList.add('rep-btn');
+        var slot = el('div', 'rep-slot'); slot.appendChild(box); li.appendChild(b); li.appendChild(slot);
+      });
+    }
+    if (board && window.MutationObserver) new MutationObserver(function () { if (!board.__busy) { board.__busy = true; setTimeout(function () { board.__busy = false; decorateBoard(); }, 0); } }).observe(board, { childList: true });
+
+    /* ---- photo: shrink to a JPEG, longest side 640px ---- */
+    var shot = null, inShot = document.getElementById('bugShot'), prev = document.getElementById('bugShotPrev'), shotTxt = document.getElementById('bugShotTxt');
+    function shrink(file) {
+      return new Promise(function (ok, bad) {
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function () {
+          var k = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          var q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 150000 && q > .3) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+          ok(d);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); bad(); }; img.src = url;
+      });
+    }
+    inShot.addEventListener('change', function () {
+      var f = inShot.files && inShot.files[0]; if (!f) return;
+      shrink(f).then(function (d) { shot = d; prev.src = d; prev.hidden = false; shotTxt.textContent = 'Change screenshot'; }).catch(function () { note.textContent = 'That picture could not be opened.'; });
+    });
+
+    /* ---- Kristian login (same passcode as the leaderboard name) ---- */
+    var lrow = document.getElementById('bugLoginRow'), lpass = document.getElementById('bugPass'), tries = 0, lock = 0;
+    document.getElementById('bugLoginBtn').addEventListener('click', function () { if (owner) { owner = false; this.textContent = 'Kristian login'; render(); decorateAgain(); return; } lrow.hidden = false; lpass.focus(); });
+    function decorateAgain() { Array.prototype.forEach.call(board ? board.children : [], function (li) { li.removeAttribute('data-rep'); li.classList.remove('has-rep'); var s = li.querySelector('.rep-slot'), b = li.querySelector('.rep-btn'); if (s) s.remove(); if (b) b.remove(); }); decorateBoard(); }
+    document.getElementById('bugLoginGo').addEventListener('click', function () {
+      if (Date.now() < lock) { note.textContent = 'Too many wrong tries. Wait a minute.'; return; }
+      if (!window.__kdsHash) return;
+      window.__kdsHash(lpass.value).then(function (h) {
+        if (h === window.__kdsOwnerHash) { owner = true; tries = 0; lrow.hidden = true; lpass.value = ''; document.getElementById('bugLoginBtn').textContent = 'Log out'; note.textContent = 'Hi Kristian! You can reply and set statuses.'; render(); decorateAgain(); }
+        else { if (++tries >= 5) { lock = Date.now() + 60000; tries = 0; } note.textContent = 'Wrong passcode.'; lpass.value = ''; }
+      });
+    });
+
+    /* ---- sending a report ---- */
+    var priv = document.getElementById('bugPriv'), crow = document.getElementById('bugContactRow'), send = document.getElementById('bugSend');
+    priv.addEventListener('change', function () { crow.hidden = !priv.checked; });
+    form.hidden = false;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = document.getElementById('bugText').value.trim(), name = document.getElementById('bugName').value.trim().replace(/\s+/g, ' ');
+      var device = document.getElementById('bugDevice').value.trim(), type = document.getElementById('bugType').value, isPriv = priv.checked;
+      if (!game) { note.textContent = 'Pick which game first.'; return; }
+      if (text.length < 5) { note.textContent = 'Tell me a little more about it.'; return; }
+      if (!clean(text) || !clean(name) || !clean(device)) { note.textContent = 'Keep it friendly! Try different words.'; return; }
+      if (!isPriv && (hasLink(text) || hasLink(name) || hasLink(device))) { note.textContent = 'Links are not allowed in public reports. Tick Private if you need to share one.'; return; }
+      if (!owner && window.__kdsLooks && window.__kdsLooks(name)) { note.textContent = 'That name is reserved for Kristian. Pick another name.'; return; }
+      if (cooldown()) { note.textContent = 'Slow down a little! Wait 30 seconds between reports.'; return; }
+      send.disabled = true; note.textContent = 'Sending...';
+      var id = rid(), f = { game: S(game), type: S(type), text: S(text), device: S(device), name: S(name), at: { timestampValue: new Date().toISOString() } };
+      if (shot) f.photo = S(shot);
+      if (isPriv) { var c = document.getElementById('bugContact').value.trim(); if (c) f.contact = S(c); }
+      put(isPriv ? 'private_reports' : 'reports', id, f).then(function () {
+        stamp(); if (!isPriv) { myReports.push(id); lsSet('kds-report-ids', myReports.slice(-200)); }
+        document.getElementById('bugText').value = ''; shot = null; prev.hidden = true; prev.removeAttribute('src'); shotTxt.textContent = 'Add a screenshot'; inShot.value = '';
+        note.textContent = isPriv ? 'Sent privately. Only Kristian can read it. Thank you!' : 'Report posted. Thank you for helping!';
+        if (typeof unlock === 'function') unlock('Sent a bug report'); beep([[784, .06], [988, .06], [1319, .12]]);
+        return isPriv ? null : load();
+      }).catch(function () { note.textContent = 'Could not send. Try again in a minute.'; }).then(function () { send.disabled = false; });
+    });
+    load(); setInterval(function () { if (!document.hidden) load(); }, 45000);
   })();
   /* ---------- sparkle trail behind the mouse ---------- */
   var tcv = document.getElementById('trail'), tg = tcv.getContext('2d'), sparks = [], tW = 0, tH = 0;
