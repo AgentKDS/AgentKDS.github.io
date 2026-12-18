@@ -2244,6 +2244,12 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
   (function () {
     var list = document.getElementById('bugList'), form = document.getElementById('bugForm'), note = document.getElementById('bugNote');
     if (!list || !form || !FB_PROJECT) return;
+    /* Email alerts to Kristian: paste his free Web3Forms access key between the quotes (see web3forms.com). Empty = no emails. */
+    var MAIL_KEY = '69361468-98e1-4b4a-9756-e61c461c720c';
+    function notify(subject, message) {
+      if (!MAIL_KEY) return;
+      try { fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: MAIL_KEY, subject: subject, from_name: 'Kristian site bug board', message: message }) }).catch(function () {}); } catch (e) {}
+    }
     var ROOT = 'https://firestore.googleapis.com/v1/projects/' + FB_PROJECT + '/databases/(default)/documents/';
     var KEYQ = FB_KEY ? 'key=' + encodeURIComponent(FB_KEY) : '';
     var GAMES = ['Arcane Brawl', 'Dragon of Ashvale', 'Open Stand', 'Solar Odyssey', 'This website'];
@@ -2535,6 +2541,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       if (shot) f.photo = S(shot);
       var job = isPriv ? sealReport(id, { game: game, type: type, text: text, device: device, name: name, photo: shot || '' }) : put('reports', id, f);
       job.then(function () {
+        notify(isPriv ? 'New PRIVATE report: ' + game : 'New ' + (TYPES[type] || 'report') + ': ' + game, isPriv ? 'Someone sent a private report about ' + game + '. Open your website and tap Kristian login to read and reply.' : (name || 'A guest') + ' wrote:\n\n' + text.slice(0, 600) + '\n\nOpen your website to reply.');
         stamp(); if (!isPriv) { myReports.push(id); lsSet('kds-report-ids', myReports.slice(-200)); }
         document.getElementById('bugText').value = ''; shot = null; prev.hidden = true; prev.removeAttribute('src'); shotTxt.textContent = 'Add a screenshot'; inShot.value = '';
         note.textContent = isPriv ? 'Sent privately. Only Kristian can read it. If he replies you will see it in Your private reports.' : 'Report posted. Thank you for helping!';
