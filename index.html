@@ -2262,6 +2262,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     function ls(k, d) { try { return JSON.parse(localStorage.getItem(k) || d); } catch (e) { return JSON.parse(d); } }
     function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     var myMeToo = ls('kds-metoo', '[]'), myReports = ls('kds-report-ids', '[]');
+    var drafts = {};
     var owner = false, reports = [], replies = {}, filter = '', openT = {}, failed = false;
     function val(f, k) { var v = f && f[k]; if (!v) return ''; return v.stringValue !== undefined ? v.stringValue : v.integerValue !== undefined ? +v.integerValue : v.booleanValue !== undefined ? v.booleanValue : v.timestampValue !== undefined ? v.timestampValue : ''; }
     function fetchAll(col, token, acc) {
@@ -2320,8 +2321,10 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
         var rf = el('form', 'bug-rform'), nm = el('input'), tx = el('input', 'rt'), go = el('button', 'bug-act', 'Reply');
         nm.placeholder = 'Name'; nm.maxLength = 30; nm.style.width = '8rem'; nm.setAttribute('aria-label', 'Your name');
         tx.placeholder = 'Write a reply'; tx.maxLength = 400; tx.required = true; tx.setAttribute('aria-label', 'Your reply'); go.type = 'submit';
-        if (owner) nm.value = 'Kristian';
-        rf.appendChild(nm); rf.appendChild(tx); rf.appendChild(go); box.appendChild(rf);
+        var d0 = drafts[target] || {}; nm.value = d0.n || (owner ? 'Kristian' : ''); tx.value = d0.t || '';
+        function keep() { drafts[target] = { n: nm.value, t: tx.value }; } nm.addEventListener('input', keep); tx.addEventListener('input', keep);
+        var st = el('div', 'bug-who'); st.setAttribute('role', 'status');
+        rf.appendChild(nm); rf.appendChild(tx); rf.appendChild(go); box.appendChild(rf); box.appendChild(st);
         if (owner && isReport) {
           var sr = el('div', 'bug-row');
           [['fixing', 'Working on it'], ['fixed', 'Fixed'], ['wontfix', 'Will not fix'], ['new', 'Reset']].forEach(function (s) {
@@ -2335,14 +2338,14 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
           e.preventDefault();
           var name = nm.value.trim().replace(/\s+/g, ' ').slice(0, 30), text = tx.value.trim().replace(/\s+/g, ' ');
           if (!text) return;
-          if (!clean(name) || !clean(text)) { note.textContent = 'Keep it friendly! Try different words.'; return; }
-          if (hasLink(text) || hasLink(name)) { note.textContent = 'Links are not allowed in replies.'; return; }
-          if (!owner && window.__kdsLooks && window.__kdsLooks(name)) { note.textContent = 'That name is reserved for Kristian. Pick another name.'; return; }
-          if (cooldown()) { note.textContent = 'Slow down a little! Wait 30 seconds between posts.'; return; }
-          go.disabled = true;
+          if (!clean(name) || !clean(text)) { st.textContent = 'Keep it friendly! Try different words.'; return; }
+          if (hasLink(text) || hasLink(name)) { st.textContent = 'Links are not allowed in replies.'; return; }
+          if (!owner && window.__kdsLooks && window.__kdsLooks(name)) { st.textContent = 'That name is reserved for Kristian. Pick a different name, or use Kristian login in the Bug & idea board section.'; return; }
+          if (cooldown()) { st.textContent = 'Slow down a little! Wait 30 seconds between posts.'; return; }
+          go.disabled = true; st.textContent = 'Sending...';
           put('replies', rid(), { target: S(target), kind: S('reply'), name: S(name || (owner ? 'Kristian' : 'Guest')), text: S(text), owner: { booleanValue: owner }, at: { timestampValue: new Date().toISOString() } })
-            .then(function () { stamp(); openT[target] = true; note.textContent = 'Reply posted!'; return load(); })
-            .catch(function () { note.textContent = 'Could not post the reply. Try again in a minute.'; go.disabled = false; });
+            .then(function () { stamp(); openT[target] = true; delete drafts[target]; note.textContent = 'Reply posted!'; return load(); })
+            .catch(function () { st.textContent = 'Could not post the reply. Try again in a minute.'; go.disabled = false; });
         });
       }
       fill(); return box;
@@ -2396,13 +2399,15 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       privReplies(id, key).then(function (rs) {
         rs.forEach(function (r) { var p = el('div', 'bug-reply' + (r.who === 'owner' ? ' owner' : '')); p.appendChild(el('b', '', r.who === 'owner' ? 'Kristian' : (who === 'owner' ? 'Them' : 'You'))); p.appendChild(document.createTextNode(r.text)); box.appendChild(p); });
         var rf = el('form', 'bug-rform'), tx = el('input', 'rt'), go = el('button', 'bug-act', 'Reply'); tx.placeholder = 'Write a reply'; tx.maxLength = 400; tx.required = true; go.type = 'submit';
-        rf.appendChild(tx); rf.appendChild(go); box.appendChild(rf);
+        var pd = drafts['p:' + id] || ''; tx.value = pd; tx.addEventListener('input', function () { drafts['p:' + id] = tx.value; });
+        var pst = el('div', 'bug-who'); pst.setAttribute('role', 'status');
+        rf.appendChild(tx); rf.appendChild(go); box.appendChild(rf); box.appendChild(pst);
         rf.addEventListener('submit', function (e) {
           e.preventDefault(); var t = tx.value.trim(); if (!t) return;
-          if (!clean(t)) { note.textContent = 'Keep it friendly! Try different words.'; return; }
-          if (who !== 'owner' && cooldown()) { note.textContent = 'Slow down a little! Wait 30 seconds between posts.'; return; }
-          go.disabled = true;
-          sendPrivReply(id, key, who, t).then(function () { stamp(); note.textContent = 'Reply sent.'; return load(); }).catch(function () { note.textContent = 'Could not send the reply.'; go.disabled = false; });
+          if (!clean(t)) { pst.textContent = 'Keep it friendly! Try different words.'; return; }
+          if (who !== 'owner' && cooldown()) { pst.textContent = 'Slow down a little! Wait 30 seconds between posts.'; return; }
+          go.disabled = true; pst.textContent = 'Sending...';
+          sendPrivReply(id, key, who, t).then(function () { stamp(); delete drafts['p:' + id]; note.textContent = 'Reply sent.'; return load(); }).catch(function () { pst.textContent = 'Could not send the reply.'; go.disabled = false; });
         });
       });
       return li;
