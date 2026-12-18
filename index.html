@@ -580,6 +580,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       <div class="cta">
         <a class="btn primary" href="#games">Play my games</a>
         <a class="btn" href="#socials">Follow me</a>
+        <a class="btn" href="#bugs">Report a bug</a>
       </div>
     </div>
   </div>
@@ -898,7 +899,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
       JOY.x = dx / max; JOY.y = dy / max;
     }
-    pad.addEventListener('pointerdown', function (e) { e.preventDefault(); JOY.id = e.pointerId; pad.setPointerCapture(e.pointerId); setFrom(e); unlock('Learned to move'); if (Z.mode === 'demo' || Z.over) startGame(); });
+    pad.addEventListener('pointerdown', function (e) { e.preventDefault(); JOY.id = e.pointerId; pad.setPointerCapture(e.pointerId); setFrom(e); unlock('Learned to move'); if (!(Z.mode === 'demo' || Z.over) || tryStart()) { /* playing, or a double tap just started it */ } });
     pad.addEventListener('pointermove', function (e) { if (e.pointerId === JOY.id) setFrom(e); });
     function end(e) { if (e.pointerId !== JOY.id) return; JOY.id = null; JOY.x = JOY.y = 0; knob.style.transform = ''; }
     pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
@@ -1018,8 +1019,15 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     beep([[220 + Math.random() * 60, .04], [110, .05]], 'sawtooth');
   }
   function startGame() { Z.mode = 'play'; Z.zs = []; Z.bul = []; Z.score = 0; Z.lives = 3; Z.over = false; Z.spawn = 40; Z.kills = 0; Z.combo = 0; Z.decals = []; Z.power = 0; Z.drops = []; Z.nextBoss = 250; unlock('Started the alien hunt'); }
+  /* the alien hunt starts with a double press (two quick clicks or taps); a single press only shows the hint */
+  var lastStartTap = 0, startHint = 0;
+  function tryStart() {
+    var now = Date.now();
+    if (now - lastStartTap < 600) { lastStartTap = 0; startGame(); return true; }
+    lastStartTap = now; startHint = now + 2500; return false;
+  }
   function fireAt(x, y) {
-    if (Z.mode === 'demo' || Z.over) { startGame(); }
+    if ((Z.mode === 'demo' || Z.over) && !tryStart()) return;
     shoot(x, y);
     for (var i = 0; i < 6; i++) Z.gore.push({ x: x, y: y, vx: (Math.random() - .5) * 4, vy: (Math.random() - .5) * 4, life: 14, c: C.sun, s: 3 });
   }
@@ -1073,9 +1081,10 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       var f = (z.sz || 4) / 4, zcx = z.x + 16 * f, zcy = z.y + 20 * f, dx = p.x - zcx, dy = p.y - zcy, d = Math.hypot(dx, dy) || 1;
       /* aliens also go after nearby tombstones and power-up stars, whichever is closest and nearer than you */
       var tg = null, tgd = Math.min(d, 280);
-      tombs.forEach(function (t) { if (t.down > 0) return; var td = Math.hypot(t.x + 20 - zcx, t.y + 22 - zcy); if (td < tgd) { tgd = td; tg = { kind: 't', o: t, x: t.x + 20, y: t.y + 22 }; } });
-      Z.drops.forEach(function (dr) { if (dr.life <= 0) return; var td = Math.hypot(dr.x - zcx, dr.y - zcy); if (td < tgd) { tgd = td; tg = { kind: 'd', o: dr, x: dr.x, y: dr.y }; } });
-      domT.forEach(function (t) {
+      var live = Z.mode === 'play' && !Z.over; /* aliens only wreck the page while a game is being played */
+      if (live) tombs.forEach(function (t) { if (t.down > 0) return; var td = Math.hypot(t.x + 20 - zcx, t.y + 22 - zcy); if (td < tgd) { tgd = td; tg = { kind: 't', o: t, x: t.x + 20, y: t.y + 22 }; } });
+      if (live) Z.drops.forEach(function (dr) { if (dr.life <= 0) return; var td = Math.hypot(dr.x - zcx, dr.y - zcy); if (td < tgd) { tgd = td; tg = { kind: 'd', o: dr, x: dr.x, y: dr.y }; } });
+      if (live) domT.forEach(function (t) {
         if (t.down > 0) return;
         /* nearest point on the thing's box; smaller things win ties so aliens pick at details before whole panels */
         var dy0 = t.sy - scrollY, px = Math.max(t.l, Math.min(t.r, zcx)), py = Math.max(t.t + dy0, Math.min(t.b + dy0, zcy)), td = Math.hypot(px - zcx, py - zcy), sc = td + Math.sqrt(t.area) / 40;
@@ -1280,8 +1289,8 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     scoreEl.textContent = 'Score ' + pad(Z.score); hiEl.textContent = 'Hi ' + pad(Math.max(hi, Z.score));
     var touch = lastPtr !== 'mouse' || matchMedia('(pointer: coarse)').matches;
     hintEl.textContent = touch
-      ? (Z.over ? 'Game over · tap to play again' : 'Tap to shoot · use the pad to move')
-      : (Z.over ? 'Game over · click to play again' : 'Click to shoot · WASD to move');
+      ? (Z.over ? 'Game over · double tap to play again' : Z.mode === 'demo' ? 'Double tap to start the alien hunt' : 'Tap to shoot · use the pad to move')
+      : (Z.over ? 'Game over · double click to play again' : Z.mode === 'demo' ? 'Double click to start the alien hunt' : 'Click to shoot · WASD to move');
     /* on a phone the mini game needs a tap to start (the first tap just dismisses the intro), so point people at scrolling instead */
     var cue = document.getElementById('scrollcue');
     if (cue) cue.classList.toggle('show', !!(touch && !document.getElementById('boot') && (Z.mode === 'demo' || Z.over) && scrollY < 160));
