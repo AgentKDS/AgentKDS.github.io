@@ -451,7 +451,10 @@ h2 { animation: flick 6s steps(1) infinite; }
 .chip { font: 700 .66rem var(--pixel); text-transform: uppercase; padding: .2rem .5rem; border: 2px solid var(--line); color: var(--sky); }
 .chip.soon { color: var(--coral); border-color: var(--coral); }
 .chip.app { color: var(--lime); border-color: var(--lime); }
-.game:nth-child(4) { animation-delay: -3.3s; }
+.game:nth-child(4) { animation-delay: -3.3s; } .game:nth-child(5) { animation-delay: -4.1s; }
+.game .soon-art { display: grid; place-items: center; aspect-ratio: 16 / 9; border-bottom: 3px solid var(--line); background: repeating-conic-gradient(#12142e 0 25%, #0a0b1c 0 50%) 0 0 / 24px 24px; font: 400 2.6rem var(--display); color: var(--sun); text-shadow: 3px 3px 0 var(--coral); animation: blink 1.6s steps(1) infinite; }
+.play.off { background: transparent; color: var(--muted); border: 2px dashed var(--line); box-shadow: none; cursor: default; }
+.play.off:hover { transform: none; }
 .instruments { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.2rem 0 .4rem; }
 .inst { font: 700 .75rem var(--pixel); text-transform: uppercase; letter-spacing: .06em; padding: .5rem .8rem; color: var(--bg); background: var(--sky); box-shadow: 3px 3px 0 #000; transition: transform .2s; }
 .inst:nth-child(2) { background: var(--sun); } .inst:nth-child(3) { background: var(--lime); } .inst:nth-child(4) { background: var(--coral); }
@@ -589,8 +592,8 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
 </header>
 
 <div class="ticker" aria-hidden="true"><div class="track">
-  <span>Now loading</span><span>&#9733;</span><span>Age 12</span><span>&#9733;</span><span>Guitar</span><span>&#9733;</span><span>College student</span><span>&#9733;</span><span>Game developer</span><span>&#9733;</span><span>Writing a book</span><span>&#9733;</span><span>Saxophone</span><span>&#9733;</span><span>Watch out for aliens</span><span>&#9733;</span><span>Solar Odyssey out now</span><span>&#9733;</span><span>Ukulele</span><span>&#9733;</span><span>Cheat code: &uarr;&uarr;&darr;&darr;&larr;&rarr;&larr;&rarr; B A</span><span>&#9733;</span><span>Dragon of Ashvale out now</span><span>&#9733;</span><span>Piano</span><span>&#9733;</span><span>Arcane Brawl coming soon</span><span>&#9733;</span><span>Get on the leaderboard</span><span>&#9733;</span><span>Unlock every achievement</span><span>&#9733;</span>
-  <span>Now loading</span><span>&#9733;</span><span>Age 12</span><span>&#9733;</span><span>Guitar</span><span>&#9733;</span><span>College student</span><span>&#9733;</span><span>Game developer</span><span>&#9733;</span><span>Writing a book</span><span>&#9733;</span><span>Saxophone</span><span>&#9733;</span><span>Watch out for aliens</span><span>&#9733;</span><span>Solar Odyssey out now</span><span>&#9733;</span><span>Ukulele</span><span>&#9733;</span><span>Cheat code: &uarr;&uarr;&darr;&darr;&larr;&rarr;&larr;&rarr; B A</span><span>&#9733;</span><span>Dragon of Ashvale out now</span><span>&#9733;</span><span>Piano</span><span>&#9733;</span><span>Arcane Brawl coming soon</span><span>&#9733;</span><span>Get on the leaderboard</span><span>&#9733;</span><span>Unlock every achievement</span><span>&#9733;</span>
+  <span>Now loading</span><span>&#9733;</span><span>Age 12</span><span>&#9733;</span><span>Guitar</span><span>&#9733;</span><span>College student</span><span>&#9733;</span><span>Game developer</span><span>&#9733;</span><span>Writing a book</span><span>&#9733;</span><span>Kuni Trials coming soon</span><span>&#9733;</span><span>Saxophone</span><span>&#9733;</span><span>Watch out for aliens</span><span>&#9733;</span><span>Solar Odyssey out now</span><span>&#9733;</span><span>Ukulele</span><span>&#9733;</span><span>Cheat code: &uarr;&uarr;&darr;&darr;&larr;&rarr;&larr;&rarr; B A</span><span>&#9733;</span><span>Dragon of Ashvale out now</span><span>&#9733;</span><span>Piano</span><span>&#9733;</span><span>Arcane Brawl coming soon</span><span>&#9733;</span><span>Get on the leaderboard</span><span>&#9733;</span><span>Unlock every achievement</span><span>&#9733;</span>
+  <span>Now loading</span><span>&#9733;</span><span>Age 12</span><span>&#9733;</span><span>Guitar</span><span>&#9733;</span><span>College student</span><span>&#9733;</span><span>Game developer</span><span>&#9733;</span><span>Writing a book</span><span>&#9733;</span><span>Kuni Trials coming soon</span><span>&#9733;</span><span>Saxophone</span><span>&#9733;</span><span>Watch out for aliens</span><span>&#9733;</span><span>Solar Odyssey out now</span><span>&#9733;</span><span>Ukulele</span><span>&#9733;</span><span>Cheat code: &uarr;&uarr;&darr;&darr;&larr;&rarr;&larr;&rarr; B A</span><span>&#9733;</span><span>Dragon of Ashvale out now</span><span>&#9733;</span><span>Piano</span><span>&#9733;</span><span>Arcane Brawl coming soon</span><span>&#9733;</span><span>Get on the leaderboard</span><span>&#9733;</span><span>Unlock every achievement</span><span>&#9733;</span>
 </div></div>
 
 <main>
@@ -732,6 +735,15 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
           <h3>Open Stand</h3>
           <p>Not a game: a free sheet music app. Pick a song and your instrument, and it writes the music in the right key for you, plays it, and helps you practice.</p>
           <div class="chips"><span class="chip app">App</span><span class="chip">Music</span><span class="chip">Not a game</span><span class="chip soon">Coming soon</span></div>
+        </div>
+      </article>
+      <article class="game" data-anim="deal">
+        <div class="soon-art" role="img" aria-label="Artwork coming soon">?</div>
+        <div class="body">
+          <h3>Kuni Trials</h3>
+          <p>My next game, and it's 3D! It's not out yet, but it's coming. Follow along to be the first to know when you can play.</p>
+          <div class="chips"><span class="chip">3D</span><span class="chip soon">Coming soon</span></div>
+          <span class="play off" aria-disabled="true">Not out yet</span>
         </div>
       </article>
     </div>
