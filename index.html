@@ -495,7 +495,7 @@ main h2:hover { animation: rainbowShadow .6s steps(6) infinite; cursor: default;
 .counter:hover b { animation: shakeNum .3s steps(3) infinite; text-shadow: 0 0 16px var(--sun); }
 @keyframes shakeNum { 33% { transform: translate(-2px, 1px); } 66% { transform: translate(2px, -1px); } }
 @media (prefers-reduced-motion: reduce) { .quest:hover, .quest:hover .q-ico { translate: none; rotate: none; scale: none; transform: none; } }
-.q-cadet { --c: #9b8cff; grid-column: 1 / -1; } .q-cap { --c: var(--lime); grid-column: 1 / -1; } .q-scout { --c: #4ad6c0; grid-column: 1 / -1; } .q-sail { --c: var(--sky); } .q-fly { --c: var(--sun); } .q-stage { --c: var(--coral); grid-column: 1 / -1; }
+.q-cadet { --c: #9b8cff; grid-column: 1 / -1; } .q-cap { --c: var(--lime); grid-column: 1 / -1; } .q-scout { --c: #4ad6c0; grid-column: 1 / -1; } .q-sail { --c: var(--sky); } .q-fly { --c: var(--sun); } .q-stage { --c: var(--coral); grid-column: 1 / -1; } .q-book { --c: #ff9f43; grid-column: 1 / -1; }
 .q-ico { flex: none; width: 3rem; height: 3rem; display: grid; place-items: center; background: var(--c); color: var(--bg); box-shadow: 3px 3px 0 #000; }
 .q-ico svg { width: 1.9rem; height: 1.9rem; }
 .q-fly .q-ico svg { animation: fly 3s ease-in-out infinite; }
@@ -589,8 +589,8 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
 </header>
 
 <div class="ticker" aria-hidden="true"><div class="track">
-  <span>Now loading</span><span>&#9733;</span><span>Age 12</span><span>&#9733;</span><span>Guitar</span><span>&#9733;</span><span>College student</span><span>&#9733;</span><span>Game developer</span><span>&#9733;</span><span>Saxophone</span><span>&#9733;</span><span>Watch out for aliens</span><span>&#9733;</span><span>Solar Odyssey out now</span><span>&#9733;</span><span>Ukulele</span><span>&#9733;</span><span>Cheat code: &uarr;&uarr;&darr;&darr;&larr;&rarr;&larr;&rarr; B A</span><span>&#9733;</span><span>Dragon of Ashvale out now</span><span>&#9733;</span><span>Piano</span><span>&#9733;</span><span>Arcane Brawl coming soon</span><span>&#9733;</span><span>Get on the leaderboard</span><span>&#9733;</span><span>Unlock every achievement</span><span>&#9733;</span>
-  <span>Now loading</span><span>&#9733;</span><span>Age 12</span><span>&#9733;</span><span>Guitar</span><span>&#9733;</span><span>College student</span><span>&#9733;</span><span>Game developer</span><span>&#9733;</span><span>Saxophone</span><span>&#9733;</span><span>Watch out for aliens</span><span>&#9733;</span><span>Solar Odyssey out now</span><span>&#9733;</span><span>Ukulele</span><span>&#9733;</span><span>Cheat code: &uarr;&uarr;&darr;&darr;&larr;&rarr;&larr;&rarr; B A</span><span>&#9733;</span><span>Dragon of Ashvale out now</span><span>&#9733;</span><span>Piano</span><span>&#9733;</span><span>Arcane Brawl coming soon</span><span>&#9733;</span><span>Get on the leaderboard</span><span>&#9733;</span><span>Unlock every achievement</span><span>&#9733;</span>
+  <span>Now loading</span><span>&#9733;</span><span>Age 12</span><span>&#9733;</span><span>Guitar</span><span>&#9733;</span><span>College student</span><span>&#9733;</span><span>Game developer</span><span>&#9733;</span><span>Writing a book</span><span>&#9733;</span><span>Saxophone</span><span>&#9733;</span><span>Watch out for aliens</span><span>&#9733;</span><span>Solar Odyssey out now</span><span>&#9733;</span><span>Ukulele</span><span>&#9733;</span><span>Cheat code: &uarr;&uarr;&darr;&darr;&larr;&rarr;&larr;&rarr; B A</span><span>&#9733;</span><span>Dragon of Ashvale out now</span><span>&#9733;</span><span>Piano</span><span>&#9733;</span><span>Arcane Brawl coming soon</span><span>&#9733;</span><span>Get on the leaderboard</span><span>&#9733;</span><span>Unlock every achievement</span><span>&#9733;</span>
+  <span>Now loading</span><span>&#9733;</span><span>Age 12</span><span>&#9733;</span><span>Guitar</span><span>&#9733;</span><span>College student</span><span>&#9733;</span><span>Game developer</span><span>&#9733;</span><span>Writing a book</span><span>&#9733;</span><span>Saxophone</span><span>&#9733;</span><span>Watch out for aliens</span><span>&#9733;</span><span>Solar Odyssey out now</span><span>&#9733;</span><span>Ukulele</span><span>&#9733;</span><span>Cheat code: &uarr;&uarr;&darr;&darr;&larr;&rarr;&larr;&rarr; B A</span><span>&#9733;</span><span>Dragon of Ashvale out now</span><span>&#9733;</span><span>Piano</span><span>&#9733;</span><span>Arcane Brawl coming soon</span><span>&#9733;</span><span>Get on the leaderboard</span><span>&#9733;</span><span>Unlock every achievement</span><span>&#9733;</span>
 </div></div>
 
 <main>
@@ -652,6 +652,11 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
             <div><b>Musician</b><p>I play guitar, saxophone, ukulele and piano, and I play for audiences.</p>
               <div class="q-chips"><span>Guitar</span><span>Saxophone</span><span>Ukulele</span><span>Piano</span></div></div>
           </div>
+          <div data-anim="flip" class="quest q-book">
+            <span class="q-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 3h13a3 3 0 0 1 3 3v15H7a3 3 0 0 1-3-3zM7 5v11.2A3 3 0 0 1 8 16h10V6a1 1 0 0 0-1-1z"/></svg></span>
+            <div><b>Author (in progress)</b><p>I'm writing a book! It's a big project and I'm working on it alongside my games and music. I'll share more about it here as it comes together.</p>
+              <div class="q-chips"><span>Writing</span><span>Storytelling</span><span>Imagination</span></div></div>
+          </div>
         </div>
         <p>This site is where I share what I'm working on. Check out my games below, and follow along to see what's next.</p>
         <div class="counters">
@@ -677,6 +682,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
           <span class="badge">Sailor</span>
           <span class="badge">Pilot</span>
           <span class="badge">Musician</span>
+          <span class="badge">Author in progress</span>
         </div>
       </div>
     </div>
