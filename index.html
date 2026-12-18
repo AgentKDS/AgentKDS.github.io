@@ -2211,7 +2211,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     inN.addEventListener('input', function () { if (!looksLikeOwner(inN.value)) { passRow.hidden = true; inPass.value = ''; } });
     window.__kdsLooks = looksLikeOwner; window.__kdsHash = hashPass; window.__kdsOwnerHash = OWNER_HASH;
     form.hidden = false;
-    load(); setInterval(function () { if (!document.hidden) load(); }, 30000);
+    load(); setInterval(function () { if (!document.hidden && !(window.__kdsBusy && window.__kdsBusy())) load(); }, 60000);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = inN.value.trim().replace(/\s+/g, ' '), msg = inM.value.trim().replace(/\s+/g, ' ');
@@ -2554,7 +2554,13 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
         return load();
       }).catch(function () { note.textContent = 'Could not send. Try again in a minute.'; }).then(function () { send.disabled = false; });
     });
-    load(); setInterval(function () { if (!document.hidden) load(); }, 45000);
+    /* never refresh while someone is reading or typing a reply, so nothing jumps or gets wiped */
+    window.__kdsBusy = function () {
+      if (document.querySelector('.bug-replies:not([hidden])')) return true;
+      var a = document.activeElement; if (a && a.closest && a.closest('.bug-rform, .bug-form')) return true;
+      return Object.keys(drafts).some(function (k) { var d = drafts[k]; return d && (typeof d === 'string' ? d : (d.t || '')); });
+    };
+    load(); setInterval(function () { if (!document.hidden && !window.__kdsBusy()) load(); }, 60000);
   })();
   /* ---------- sparkle trail behind the mouse ---------- */
   var tcv = document.getElementById('trail'), tg = tcv.getContext('2d'), sparks = [], tW = 0, tH = 0;
