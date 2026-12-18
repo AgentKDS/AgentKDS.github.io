@@ -346,6 +346,8 @@ h2[data-anim].pre { opacity: 1; }
 .bug-priv { display: flex; gap: .6rem; align-items: flex-start; font: 700 .72rem var(--pixel); text-transform: uppercase; letter-spacing: .06em; color: var(--fg); }
 .bug-priv input { width: 1.2rem; height: 1.2rem; margin-top: .1rem; accent-color: var(--coral); }
 .bug-login { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.bug-h { font: 700 .8rem var(--pixel); text-transform: uppercase; letter-spacing: .1em; color: var(--sun); margin: 1.2rem 0 .4rem; }
+#bugMine[hidden], #bugInbox[hidden] { display: none !important; }
 .bug-login[hidden] { display: none !important; }
 .bug-safe { font: 700 .7rem var(--pixel); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .board-list li.has-rep { grid-template-columns: 3.6rem 3.4rem minmax(0, 1fr) 5.5rem auto; }
@@ -787,6 +789,8 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     <div class="bug-wrap">
       <div class="bug-bar" id="bugFilters" role="group" aria-label="Filter by game"></div>
       <ol class="bug-list" id="bugList"><li class="board-empty">Loading reports&hellip;</li></ol>
+      <div id="bugMine" hidden><h3 class="bug-h">Your private reports</h3><ol class="bug-list" id="bugMineList"></ol></div>
+      <div id="bugInbox" hidden><h3 class="bug-h">Private inbox (only you can see this, Kristian)</h3><ol class="bug-list" id="bugInboxList"></ol></div>
       <div class="bug-login" id="bugLoginRow" hidden>
         <input id="bugPass" type="password" autocomplete="off" placeholder="Kristian passcode" aria-label="Kristian passcode">
         <button class="bug-act owner" type="button" id="bugLoginGo">Unlock</button>
@@ -801,8 +805,7 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       </div>
       <label for="bugText">What happened?<textarea id="bugText" maxlength="1500" placeholder="What did you do, and what went wrong?" required></textarea></label>
       <div class="bug-row"><label for="bugShot" class="b-photo-btn"><span id="bugShotTxt">Add a screenshot</span><input id="bugShot" type="file" accept="image/*"></label><img id="bugShotPrev" alt="" class="bug-shot" hidden></div>
-      <label class="bug-priv" for="bugPriv"><input id="bugPriv" type="checkbox"><span>Private: only Kristian can read this. It will not show on the page.</span></label>
-      <label for="bugContact" id="bugContactRow" hidden>Email so I can write back (optional)<input id="bugContact" type="email" autocomplete="off" placeholder="you@example.com" maxlength="120"></label>
+      <label class="bug-priv" for="bugPriv"><input id="bugPriv" type="checkbox"><span>Private: only Kristian can read this (it is scrambled so nobody else can). Kristian can reply, and you will see the reply on this page in this browser.</span></label>
       <p class="bug-safe">Please do not put your address, phone number or other personal details in a public report.</p>
       <div class="bug-row"><button class="btn primary" type="submit" id="bugSend">Send report</button><button class="bug-act owner" type="button" id="bugLoginBtn">Kristian login</button></div>
     </form>
@@ -2285,12 +2288,12 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
         replies = {};
         res[1].forEach(function (d) {
           var f = d.fields || {}, t = String(val(f, 'target')); if (!t) return;
-          var o = { id: d.name.split('/').pop(), kind: String(val(f, 'kind')) || 'reply', name: String(val(f, 'name')), text: String(val(f, 'text')), status: String(val(f, 'status')), owner: val(f, 'owner') === true, at: String(val(f, 'at')) };
-          if (o.kind === 'reply' && !(o.text && clean(o.text) && clean(o.name))) return;
+          var o = { id: d.name.split('/').pop(), kind: String(val(f, 'kind')) || 'reply', name: String(val(f, 'name')), text: String(val(f, 'text')), status: String(val(f, 'status')), enc: String(val(f, 'enc')), owner: val(f, 'owner') === true, at: String(val(f, 'at')) };
+          if (o.kind === 'reply' && !o.enc && !(o.text && clean(o.text) && clean(o.name))) return;
           (replies[t] = replies[t] || []).push(o);
         });
         Object.keys(replies).forEach(function (k) { replies[k].sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); }); });
-        render(); decorateAgain();
+        render(); decorateAgain(); renderPrivate();
       }).catch(function () {
         failed = true;
         list.textContent = '';
@@ -2342,6 +2345,86 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       var n = countOf(target, 'reply'), b = el('button', 'bug-act', 'Replies (' + n + ')'); b.type = 'button'; b.setAttribute('aria-expanded', String(!box.hidden));
       b.addEventListener('click', function () { box.hidden = !box.hidden; openT[target] = !box.hidden; b.setAttribute('aria-expanded', String(!box.hidden)); });
       return b;
+    }
+
+
+    /* ---- private reports: scrambled in your browser so only Kristian (with his passcode) can read them ---- */
+    var PUB_JWK = {"kty": "RSA", "n": "z8qef7-lo8qRNtYM0k-ontyn25RNBq79O0OyqIYL-Uk0MJviFr69cNHusAZKDkOJ4zkKMT11tQe_glWgkrx4abn6Rs-GpJThFlPcEXLggnjPdkILyFIcQaCZksoc9XfFGonOikfMTybXMqJubSku9GoqSavGxQhkmjgmwMts5EaKarg5ANvfJug2cbmyQdlSRw0bFGNLo30T-ezgCKLkhozysyQbU5HtZQKUYuF7feTyfuHjmdy9LVIS164B4gSif3Qh_WsgrBMiH1_PcjPmngZ2QIE2lmV2w4Djylmy0EUF8kl7LZ0rSrRwgY7NrDVSZ9GgUV8Ng41J2SI0VA02Pw", "e": "AQAB", "alg": "RSA-OAEP-256", "ext": true, "key_ops": ["encrypt"]};
+    var WRAP = {"salt": "8Kn3tFdLIsCxuqgaH06zgA==", "iv": "Bk3DrmRnr6jWEZBA", "data": "KeueEDUHWqWqF4zOHC8mXztTCZV/lXJdo25baL15BGm6FxNYNn4L5x2aQcjiBj6GEn+Y4xiuhm2yBd8XZ+Q305eSOFhr8TGT6f4r7z+seghXVnzNYO/dPBB7Uc3IBPlKWrpTMJCy9pYAXBMDWxDItCruch8x0NPm5qs4jbE0tvTCL3nTeU8mJPZd9uh86ZkYu0UpZCKKmS70A37L2q1yG/fWH+gUeyogcBIlvO/Z88XZBafZbhlS48zFbYluiZ7/25t27+mbnSLZAop3dLxrF43ln4X12cHmiYDSXurCAQuqY7NOqeyLuvre/Hs0gS6nag506WAIEURp0CbFi4ZcmvJHKlpHL5Ygr68AVlmFbDVbcBFX9x1tcm379oUtZC3y4p021UxVrEXg7n+tH+lSmyEFsgIIqD2EvAlIetbYvgbFpXf7zdkI91yc/+pz6GfFtXXRCgEfy0G+4tuB0aLzzm9Fx4S7Z6pSJLC2efUMlq04sJbYm911fvY3zGD2m1IG3lDxCgxR6xldLOK7JBGUohRA//0vRSXJjm9lmX1Gq4MlHW2/3N7l2RdKiS9kGu6+RA4bm+sJaLxA1aft2eW6inq6VL2B2nI4eSrb5LGQHI1eFiFxl4a2Vh3jLM6vNZGRwyE9a0WUwPwZGngY2FISAMc8DfbClxUv6WgyzBioXjXS5Yn6KcT/UmjrwM2kUzWK83Qmxi5QE+SNqszrSszIV/uRwUnErXY/jtYfQItJWll3AC5VakxZCECqJM5MZ1Qw53GEc9Wm9G57urtmVvp8yeP1DflklvupB/QflZdfZHppgYmlqpT6Hbx+oGot472VQIbl5KBbTNFFkAJbVI0fqTbv1Osf+CpIiMz00SLUFzLeTV2MpisUlHgAwI91HvqM+8QR8pzIP94gYPHrO4P3hCJrNu06ffNYNcjzBHk9eAOyrqNj+79ECA+1P3toihMjqRS1pyF8O7Vinr6BvW/4qdvnyfcKRBAkfEuvrOAQnV9lq4jmj7V+CpFhinx+0lhVGzhhoCDOQYcyf896J/s7Ty9ydSyb1AthoKBjTCpbG7AYsPkD4CVawWXByMK/EZYgVCROf2d37sf10VmpQYTGJ62az/Yf8asaltUmGFww+ZTD21rkTzcWlKkVaxUjTztmsd30y2yIi6dZ24ZZTNWIuD+e51Nzwvnv/AD+q2n68MvqYY15M7lJ2duVlV1ZQ6N8R9Z5zqt6H+Pg9ksZdymdg5GkD+skiGEBaEhxL7Yg+XeIJGnB0om8m4YPe0+lQMQzCInK2tEX24STgNipn2OMZFl0qNvHgjwNINJJ1xvOVCSWZ36zAvy7T+IC4ei6Il0ldTK2UuiGFuFjkwpHGHdt2zGQa7TZJCJ8BvBGRbnRmliBJXLdQABZfRCU1GiFCuHTvBOpDcw1nKaB4/hvfZ28Tv0SHwjjYIIyq9uKLWCWewsQhhunSPu1yLBR0c1Zu0LNM/IEVakVR/ixt2iYrlU8oqkRlVfbP3V3FMYiV876a8t/XCKZAXQCZlWKgOUOQWbeSZKjLVoaOjJVXxrNKDIU+S7TqDmmxjwvMr42g7Ve2ePOBv5Bj8JVtM8toTEFrAwTsZK0MiEPFBvX8kD5BHqobkR7kfTqG/cMVLGCJhl/h1sS"};
+    var privKey = null, inbox = [], myPriv = ls('kds-priv', '[]');
+    var sc = crypto.subtle, enc8 = new TextEncoder(), dec8 = new TextDecoder();
+    function b64e(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+    function b64d(str) { var s = atob(str), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+    function aesSeal(key, obj) { var iv = crypto.getRandomValues(new Uint8Array(12)); return sc.encrypt({ name: 'AES-GCM', iv: iv }, key, enc8.encode(JSON.stringify(obj))).then(function (ct) { return { iv: b64e(iv), ct: b64e(ct) }; }); }
+    function aesOpen(key, iv, ct) { return sc.decrypt({ name: 'AES-GCM', iv: b64d(iv) }, key, b64d(ct)).then(function (p) { return JSON.parse(dec8.decode(p)); }); }
+    function sealReport(id, obj) {
+      var key, rawB;
+      return sc.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']).then(function (k) { key = k; return sc.exportKey('raw', k); })
+        .then(function (raw) { rawB = b64e(raw); return sc.importKey('jwk', PUB_JWK, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']); })
+        .then(function (pk) { return sc.encrypt({ name: 'RSA-OAEP' }, pk, b64d(rawB)); })
+        .then(function (ek) { return aesSeal(key, obj).then(function (s) { return { ek: b64e(ek), s: s }; }); })
+        .then(function (r) {
+          return put('private_reports', id, { at: { timestampValue: new Date().toISOString() }, ek: S(r.ek), iv: S(r.s.iv), ct: S(r.s.ct) }).then(function () {
+            myPriv.push({ id: id, k: rawB, game: obj.game, text: obj.text.slice(0, 120), at: new Date().toISOString() }); lsSet('kds-priv', myPriv.slice(-50));
+          });
+        });
+    }
+    function keyOf(rawB) { return sc.importKey('raw', b64d(rawB), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+    /* decrypt the replies stored for one private report */
+    function privReplies(id, key) {
+      var arr = (replies['private:' + id] || []).filter(function (r) { return r.kind === 'reply' && r.enc; });
+      return Promise.all(arr.map(function (r) { var raw = b64d(r.enc); return aesOpen(key, b64e(raw.slice(0, 12)), b64e(raw.slice(12))).then(function (o) { return { who: o.who === 'owner' ? 'owner' : 'you', text: String(o.text || ''), at: r.at }; }).catch(function () { return null; }); }))
+        .then(function (list) { return list.filter(Boolean); });
+    }
+    function sendPrivReply(id, key, who, text) {
+      return aesSeal(key, { who: who, text: text }).then(function (s) {
+        var raw = new Uint8Array(b64d(s.iv).length + b64d(s.ct).length); raw.set(b64d(s.iv), 0); raw.set(b64d(s.ct), 12);
+        return put('replies', rid(), { target: S('private:' + id), kind: S('reply'), enc: S(b64e(raw)), at: { timestampValue: new Date().toISOString() } });
+      });
+    }
+    function privCard(id, key, head, body, shotUrl, meta, who) {
+      var li = el('li'); li.appendChild(el('div', 'bug-top', head)); li.appendChild(el('div', 'bug-text', body));
+      if (shotUrl && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(shotUrl)) { var im = el('img', 'bug-shot'); im.src = shotUrl; im.alt = 'Screenshot'; li.appendChild(im); }
+      if (meta) li.appendChild(el('div', 'bug-who', meta));
+      var box = el('div', 'bug-replies'); li.appendChild(box);
+      privReplies(id, key).then(function (rs) {
+        rs.forEach(function (r) { var p = el('div', 'bug-reply' + (r.who === 'owner' ? ' owner' : '')); p.appendChild(el('b', '', r.who === 'owner' ? 'Kristian' : (who === 'owner' ? 'Them' : 'You'))); p.appendChild(document.createTextNode(r.text)); box.appendChild(p); });
+        var rf = el('form', 'bug-rform'), tx = el('input', 'rt'), go = el('button', 'bug-act', 'Reply'); tx.placeholder = 'Write a reply'; tx.maxLength = 400; tx.required = true; go.type = 'submit';
+        rf.appendChild(tx); rf.appendChild(go); box.appendChild(rf);
+        rf.addEventListener('submit', function (e) {
+          e.preventDefault(); var t = tx.value.trim(); if (!t) return;
+          if (!clean(t)) { note.textContent = 'Keep it friendly! Try different words.'; return; }
+          if (who !== 'owner' && cooldown()) { note.textContent = 'Slow down a little! Wait 30 seconds between posts.'; return; }
+          go.disabled = true;
+          sendPrivReply(id, key, who, t).then(function () { stamp(); note.textContent = 'Reply sent.'; return load(); }).catch(function () { note.textContent = 'Could not send the reply.'; go.disabled = false; });
+        });
+      });
+      return li;
+    }
+    function renderPrivate() {
+      var mine = document.getElementById('bugMine'), mlist = document.getElementById('bugMineList');
+      mlist.textContent = ''; mine.hidden = !myPriv.length;
+      myPriv.slice().reverse().forEach(function (m) {
+        keyOf(m.k).then(function (key) {
+          mlist.appendChild(privCard(m.id, key, 'PRIVATE \u00b7 ' + m.game + ' \u00b7 ' + ago(m.at), m.text, '', '', 'you'));
+        });
+      });
+      var ib = document.getElementById('bugInbox'), il = document.getElementById('bugInboxList');
+      ib.hidden = !owner; if (!owner || !privKey) return;
+      fetchAll('private_reports', '', []).then(function (docs) {
+        var rows = docs.map(function (d) { var f = d.fields || {}; return { id: d.name.split('/').pop(), ek: String(val(f, 'ek')), iv: String(val(f, 'iv')), ct: String(val(f, 'ct')), at: String(val(f, 'at')) }; })
+          .sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); });
+        return Promise.all(rows.map(function (r, i) {
+          return sc.decrypt({ name: 'RSA-OAEP' }, privKey, b64d(r.ek)).then(function (raw) { return keyOf(b64e(raw)); })
+            .then(function (key) { return aesOpen(key, r.iv, r.ct).then(function (o) { return { r: r, i: i, key: key, o: o }; }); }).catch(function () { return null; });
+        }));
+      }).then(function (items) {
+        il.textContent = ''; items = items.filter(Boolean).reverse();
+        if (!items.length) il.appendChild(el('li', 'board-empty', 'No private reports yet.'));
+        items.forEach(function (x) {
+          var o = x.o; il.appendChild(privCard(x.r.id, x.key, 'PRIVATE #' + String(x.i + 1).padStart(3, '0') + ' \u00b7 ' + String(o.game) + ' \u00b7 ' + (TYPES[o.type] || 'Report') + ' \u00b7 ' + ago(x.r.at), String(o.text), String(o.photo || ''), (o.name ? 'From ' + o.name : 'From a guest') + (o.device ? ' \u00b7 ' + o.device : ''), 'owner'));
+        });
+      }).catch(function () { note.textContent = 'Could not load the private inbox.'; });
     }
 
     /* ---- reports ---- */
@@ -2417,20 +2500,25 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
 
     /* ---- Kristian login (same passcode as the leaderboard name) ---- */
     var lrow = document.getElementById('bugLoginRow'), lpass = document.getElementById('bugPass'), tries = 0, lock = 0;
-    document.getElementById('bugLoginBtn').addEventListener('click', function () { if (owner) { owner = false; this.textContent = 'Kristian login'; render(); decorateAgain(); return; } lrow.hidden = false; lpass.focus(); });
+    document.getElementById('bugLoginBtn').addEventListener('click', function () { if (owner) { owner = false; privKey = null; this.textContent = 'Kristian login'; render(); decorateAgain(); renderPrivate(); return; } lrow.hidden = false; lpass.focus(); });
+    function unwrapKey(pw) {
+      return sc.importKey('raw', enc8.encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (km) {
+        return sc.deriveKey({ name: 'PBKDF2', salt: b64d(WRAP.salt), iterations: 200000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      }).then(function (wk) { return sc.decrypt({ name: 'AES-GCM', iv: b64d(WRAP.iv) }, wk, b64d(WRAP.data)); })
+        .then(function (pk8) { return sc.importKey('pkcs8', pk8, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']); });
+    }
     function decorateAgain() { Array.prototype.forEach.call(board ? board.children : [], function (li) { li.removeAttribute('data-rep'); li.classList.remove('has-rep'); var s = li.querySelector('.rep-slot'), b = li.querySelector('.rep-btn'); if (s) s.remove(); if (b) b.remove(); }); decorateBoard(); }
     document.getElementById('bugLoginGo').addEventListener('click', function () {
       if (Date.now() < lock) { note.textContent = 'Too many wrong tries. Wait a minute.'; return; }
       if (!window.__kdsHash) return;
       window.__kdsHash(lpass.value).then(function (h) {
-        if (h === window.__kdsOwnerHash) { owner = true; tries = 0; lrow.hidden = true; lpass.value = ''; document.getElementById('bugLoginBtn').textContent = 'Log out'; note.textContent = 'Hi Kristian! You can reply and set statuses.'; render(); decorateAgain(); }
+        if (h === window.__kdsOwnerHash) { var pwv = lpass.value; unwrapKey(pwv).then(function (k) { privKey = k; }).catch(function () { note.textContent = 'Logged in, but the private inbox key would not open.'; }).then(function () { renderPrivate(); }); owner = true; tries = 0; lrow.hidden = true; lpass.value = ''; document.getElementById('bugLoginBtn').textContent = 'Log out'; note.textContent = 'Hi Kristian! You can reply and set statuses.'; render(); decorateAgain(); }
         else { if (++tries >= 5) { lock = Date.now() + 60000; tries = 0; } note.textContent = 'Wrong passcode.'; lpass.value = ''; }
       });
     });
 
     /* ---- sending a report ---- */
-    var priv = document.getElementById('bugPriv'), crow = document.getElementById('bugContactRow'), send = document.getElementById('bugSend');
-    priv.addEventListener('change', function () { crow.hidden = !priv.checked; });
+    var priv = document.getElementById('bugPriv'), send = document.getElementById('bugSend');
     form.hidden = false;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -2445,13 +2533,13 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
       send.disabled = true; note.textContent = 'Sending...';
       var id = rid(), f = { game: S(game), type: S(type), text: S(text), device: S(device), name: S(name), at: { timestampValue: new Date().toISOString() } };
       if (shot) f.photo = S(shot);
-      if (isPriv) { var c = document.getElementById('bugContact').value.trim(); if (c) f.contact = S(c); }
-      put(isPriv ? 'private_reports' : 'reports', id, f).then(function () {
+      var job = isPriv ? sealReport(id, { game: game, type: type, text: text, device: device, name: name, photo: shot || '' }) : put('reports', id, f);
+      job.then(function () {
         stamp(); if (!isPriv) { myReports.push(id); lsSet('kds-report-ids', myReports.slice(-200)); }
         document.getElementById('bugText').value = ''; shot = null; prev.hidden = true; prev.removeAttribute('src'); shotTxt.textContent = 'Add a screenshot'; inShot.value = '';
-        note.textContent = isPriv ? 'Sent privately. Only Kristian can read it. Thank you!' : 'Report posted. Thank you for helping!';
+        note.textContent = isPriv ? 'Sent privately. Only Kristian can read it. If he replies you will see it in Your private reports.' : 'Report posted. Thank you for helping!';
         if (typeof unlock === 'function') unlock('Sent a bug report'); beep([[784, .06], [988, .06], [1319, .12]]);
-        return isPriv ? null : load();
+        return load();
       }).catch(function () { note.textContent = 'Could not send. Try again in a minute.'; }).then(function () { send.disabled = false; });
     });
     load(); setInterval(function () { if (!document.hidden) load(); }, 45000);
