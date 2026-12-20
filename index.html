@@ -2652,6 +2652,10 @@ footer .egg { font: 700 .65rem var(--pixel); color: #4a4f8f; margin-top: 1.4rem;
     orig.forEach(function (o, n) { if (!n.isConnected) orig.delete(n); });
     walk(document.body);
     orig.forEach(function (o, n) { tx(n); });
+    document.querySelectorAll('a[href*="open-stand/"]').forEach(function (a) {
+      var u = a.getAttribute('href').split('?')[0];
+      a.setAttribute('href', cur === 'en' ? u : u + '?lang=' + cur);
+    });
     document.querySelectorAll('h2[data-anim="letters"]').forEach(function (h) {
       var en = h.getAttribute('data-en') || h.getAttribute('aria-label') || '';
       if (!h.getAttribute('data-en')) h.setAttribute('data-en', en);
